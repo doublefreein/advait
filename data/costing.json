@@ -1,0 +1,32 @@
+{
+  "currency": "INR",
+  "lastUpdated": "2026-05-31",
+  "note": "Open costing will be updated as construction progresses. Figures below are placeholders until detailed documentation is published.",
+  "categories": [
+    {
+      "name": "Site & Foundation",
+      "items": [
+        { "item": "Site survey & layout", "amount": null, "status": "completed" },
+        { "item": "Excavation", "amount": null, "status": "completed" },
+        { "item": "Foundation (stone & lime mortar)", "amount": null, "status": "completed" }
+      ]
+    },
+    {
+      "name": "Structure",
+      "items": [
+        { "item": "Plinth beam", "amount": null, "status": "in_progress" },
+        { "item": "CSEB walls", "amount": null, "status": "upcoming" },
+        { "item": "Stone masonry", "amount": null, "status": "upcoming" },
+        { "item": "Roof structure", "amount": null, "status": "upcoming" }
+      ]
+    },
+    {
+      "name": "Finishes",
+      "items": [
+        { "item": "Lime plaster & washes", "amount": null, "status": "upcoming" },
+        { "item": "Limecrete flooring", "amount": null, "status": "upcoming" }
+      ]
+    }
+  ],
+  "total": null
+}

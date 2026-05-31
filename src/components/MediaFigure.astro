@@ -1,0 +1,18 @@
+---
+import { mediaUrl } from '../lib/media';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  wide?: boolean;
+}
+
+const { src, alt, caption, wide = false } = Astro.props;
+const url = mediaUrl(src);
+---
+
+<figure class:list={['media-figure', { 'media-figure--wide': wide }]}>
+  <img src={url} alt={alt} loading="lazy" decoding="async" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

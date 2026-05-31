@@ -1,0 +1,12 @@
+---
+import type { PhaseStatus } from '../lib/site';
+import { statusLabel } from '../lib/site';
+
+interface Props {
+  status: PhaseStatus;
+}
+
+const { status } = Astro.props;
+---
+
+<span class={`badge badge--${status}`}>{statusLabel(status)}</span>

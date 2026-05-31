@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import PhaseTracker from '../../components/PhaseTracker.astro';
+import PageMediaBlock from '../../components/PageMediaBlock.astro';
+import { getCollection } from 'astro:content';
+import { phases } from '../../lib/site';
+
+const updates = await getCollection('updates');
+
+function getUpdateCount(phaseId: string) {
+  return updates.filter((u) => u.data.phase === phaseId).length;
+}
+---
+
+<BaseLayout
+  title="Progress"
+  description="Building phases timeline for The Lion-Roar of Advait — earth-conscious construction in Gorhe Khurd, Pune."
+>
+  <PageMediaBlock pageId="progress" />
+  <div class="container">
+    <header class="page-header">
+      <h1>Building Progress</h1>
+      <p>
+        A visual timeline of construction phases — from site layout through landscaping
+        and regeneration.
+      </p>
+    </header>
+
+    <PhaseTracker phases={phases} />
+
+    <ul class="phase-list">
+      {
+        phases.map((phase) => {
+          const updateCount = getUpdateCount(phase.id);
+          return (
+            <li class="phase-list__item">
+              <div class="phase-list__header">
+                <h2 class="phase-list__title">
+                  <a href={`${import.meta.env.BASE_URL}progress/${phase.id}/`}>
+                    {phase.title}
+                  </a>
+                </h2>
+                <StatusBadge status={phase.status} />
+              </div>
+              <p class="phase-list__summary">{phase.summary}</p>
+              {updateCount > 0 && (
+                <p class="phase-list__summary">
+                  <a href={`${import.meta.env.BASE_URL}updates/?phase=${phase.id}`}>
+                    {updateCount} journal {updateCount === 1 ? 'entry' : 'entries'}
+                  </a>
+                </p>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</BaseLayout>

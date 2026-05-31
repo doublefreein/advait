@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import MediaHero from '../../components/MediaHero.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
+import { getCollection, render } from 'astro:content';
+import { phases } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return phases.map((phase) => ({
+    params: { phase: phase.id },
+  }));
+}
+
+const { phase: phaseId } = Astro.params;
+const phaseMeta = phases.find((p) => p.id === phaseId)!;
+
+const allPhases = await getCollection('phases');
+const phaseEntry = allPhases.find((p) => p.data.phase_id === phaseId);
+
+if (!phaseEntry) {
+  return Astro.redirect(`${import.meta.env.BASE_URL}progress/`);
+}
+
+const { Content } = await render(phaseEntry);
+
+const allUpdates = await getCollection('updates');
+const relatedUpdates = allUpdates
+  .filter((u) => u.data.phase === phaseId)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout
+  title={phaseMeta.title}
+  description={phaseMeta.summary}
+>
+  <div class="container">
+    <header class="page-header">
+      <p class="section__label">
+        <a href={`${import.meta.env.BASE_URL}progress/`}>Progress</a>
+      </p>
+      <div class="phase-list__header">
+        <h1>{phaseMeta.title}</h1>
+        <StatusBadge status={phaseMeta.status} />
+      </div>
+      <p>{phaseMeta.summary}</p>
+    </header>
+
+    {
+      (phaseEntry.data.hero_image || phaseEntry.data.hero_video) && (
+        <MediaHero
+          image={phaseEntry.data.hero_image}
+          video={phaseEntry.data.hero_video}
+          alt={phaseEntry.data.title}
+        />
+      )
+    }
+
+    {
+      phaseEntry.data.methods.length > 0 && (
+        <section class="learn-section">
+          <h2>Methods</h2>
+          <ul>
+            {phaseEntry.data.methods.map((m) => <li>{m}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      phaseEntry.data.materials.length > 0 && (
+        <section class="learn-section">
+          <h2>Materials</h2>
+          <ul>
+            {phaseEntry.data.materials.map((m) => <li>{m}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    <article class="prose">
+      <Content />
+    </article>
+
+    {
+      phaseEntry.data.diagrams.length > 0 && (
+        <MediaGallery items={phaseEntry.data.diagrams} title="Diagrams &amp; plans" columns={2} />
+      )
+    }
+
+    {
+      phaseEntry.data.gallery.length > 0 && (
+        <MediaGallery items={phaseEntry.data.gallery} title="Photos &amp; videos" />
+      )
+    }
+
+    {
+      phaseEntry.data.lessons.length > 0 && (
+        <section class="learn-section">
+          <h2>Lessons Learned</h2>
+          <ul>
+            {phaseEntry.data.lessons.map((l) => <li>{l}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      relatedUpdates.length > 0 && (
+        <section class="section">
+          <h2>Related Updates</h2>
+          <ul class="update-list">
+            {
+              relatedUpdates.map((entry) => (
+                <li class="update-list__item">
+                  <p class="update-list__meta">
+                    {entry.data.date.toLocaleDateString('en-IN', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </p>
+                  <h3 class="update-list__title">
+                    <a href={`${import.meta.env.BASE_URL}updates/${entry.id}/`}>
+                      {entry.data.title}
+                    </a>
+                  </h3>
+                  <p class="card__summary">{entry.data.summary}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

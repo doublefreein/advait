@@ -1,0 +1,29 @@
+---
+import { youtubeEmbedUrl, youtubeId } from '../lib/media';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  wide?: boolean;
+}
+
+const { src, alt, caption, wide = false } = Astro.props;
+const id = youtubeId(src);
+
+if (!id) return;
+const embedUrl = youtubeEmbedUrl(id);
+---
+
+<figure class:list={['media-figure', 'media-youtube', { 'media-figure--wide': wide }]}>
+  <div class="media-youtube__frame">
+    <iframe
+      src={embedUrl}
+      title={alt}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

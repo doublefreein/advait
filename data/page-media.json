@@ -1,0 +1,83 @@
+{
+  "_note": "Preview images from doublefree.in — replace with local /images/ paths when you add real photos",
+
+  "home": {
+    "hero_image": "https://doublefree.in/assets/images/advait/LROA.JPG",
+    "hero_video": null,
+    "hero_caption": "The Lion-Roar of Advait — preview render from doublefree.in"
+  },
+
+  "progress": {
+    "hero_image": "https://doublefree.in/assets/images/advait/LROA.JPG",
+    "gallery": [
+      {
+        "src": "https://doublefree.in/assets/images/advait/LROA.JPG",
+        "alt": "Project overview at Gorhe Khurd",
+        "host": "external",
+        "caption": "Foundation through plinth — preview image"
+      },
+      {
+        "src": "https://doublefree.in/assets/images/mud/rammed.png",
+        "alt": "Rammed earth wall layers",
+        "host": "external",
+        "caption": "Earth-building methods used on site"
+      }
+    ]
+  },
+
+  "learn": {
+    "hero_image": "https://doublefree.in/assets/images/mud/auroville.jpg",
+    "gallery": [
+      {
+        "src": "https://doublefree.in/assets/images/mud/cob.png",
+        "alt": "Cob construction example",
+        "host": "external"
+      },
+      {
+        "src": "https://doublefree.in/assets/images/mud/rammed.png",
+        "alt": "Rammed earth construction",
+        "host": "external"
+      },
+      {
+        "src": "https://doublefree.in/assets/images/mud/adobe.png",
+        "alt": "Adobe brick construction",
+        "host": "external"
+      },
+      {
+        "src": "https://doublefree.in/assets/images/mud/wattleDaub.png",
+        "alt": "Wattle and daub construction",
+        "host": "external"
+      }
+    ]
+  },
+
+  "open": {
+    "hero_image": "https://doublefree.in/assets/images/advait/LROA.JPG",
+    "gallery": [
+      {
+        "src": "https://doublefree.in/assets/images/advait/LROA.JPG",
+        "alt": "Site preview — plans available as PDF on doublefree.in",
+        "host": "external",
+        "caption": "Full PDF plans: site, ground floor, first floor (see Designs table)"
+      }
+    ]
+  },
+
+  "about": {
+    "hero_image": "https://doublefree.in/assets/images/advait/LROA.JPG",
+    "gallery": [
+      {
+        "src": "https://doublefree.in/assets/images/mud/hunnarshala.jpg",
+        "alt": "Hunnarshala Foundation earth building",
+        "host": "external",
+        "caption": "Inspiration — Hunnarshala Foundation, Gujarat"
+      },
+      {
+        "src": "https://doublefree.in/assets/images/mud/auroville.jpg",
+        "alt": "Auroville Earth Institute CSEB building",
+        "host": "external",
+        "caption": "Inspiration — Auroville Earth Institute, Tamil Nadu"
+      }
+    ]
+  }
+}

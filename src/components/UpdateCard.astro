@@ -1,0 +1,36 @@
+---
+import { formatDateShort } from '../lib/site';
+import { mediaUrl } from '../lib/media';
+
+interface Props {
+  title: string;
+  date: Date;
+  summary: string;
+  slug: string;
+  featured_image?: string;
+}
+
+const { title, date, summary, slug, featured_image } = Astro.props;
+const href = `${import.meta.env.BASE_URL}updates/${slug}/`;
+---
+
+<article class="card">
+  {
+    featured_image && (
+      <a href={href} class="card__image-link" tabindex="-1" aria-hidden="true">
+        <img
+          class="card__image"
+          src={mediaUrl(featured_image)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )
+  }
+  <p class="card__date">{formatDateShort(date)}</p>
+  <h3 class="card__title">
+    <a href={href}>{title}</a>
+  </h3>
+  <p class="card__summary">{summary}</p>
+</article>

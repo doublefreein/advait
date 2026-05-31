@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageMediaBlock from '../components/PageMediaBlock.astro';
+import { team, costing } from '../lib/site';
+import { df } from '../lib/doublefree-assets';
+---
+
+<BaseLayout
+  title="Open Data"
+  description="Open designs, team credits, costing, and materials documentation for The Lion-Roar of Advait — shared under CC-BY-NC-SA-4.0."
+>
+  <PageMediaBlock pageId="open" />
+  <div class="container">
+    <header class="page-header">
+      <h1>Open Data</h1>
+      <p>
+        Transparent, downloadable documentation — learn from and adapt our methods.
+        Shared under{' '}
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC-BY-NC-SA-4.0</a>
+        (non-commercial, share-alike).
+      </p>
+    </header>
+
+    <section class="learn-section">
+      <h2>Designs</h2>
+      <p>
+        Site plans and detailed construction documentation will be shared here as they
+        become available.
+      </p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Format</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href={df.plans.sitePlan} rel="noopener">Site Plan</a></td>
+            <td>PDF</td>
+            <td><a href={df.plans.sitePlan} rel="noopener">View on doublefree.in</a></td>
+          </tr>
+          <tr>
+            <td><a href={df.plans.groundFloor} rel="noopener">Ground Plan</a></td>
+            <td>PDF</td>
+            <td><a href={df.plans.groundFloor} rel="noopener">View on doublefree.in</a></td>
+          </tr>
+          <tr>
+            <td><a href={df.plans.firstFloor} rel="noopener">First Floor Plan</a></td>
+            <td>PDF</td>
+            <td><a href={df.plans.firstFloor} rel="noopener">View on doublefree.in</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="card__summary">
+        <em>
+          Site plans and detailed construction documentation shared under CC-BY-NC-SA-4.0
+          — learn from and adapt our methods; non-commercial, share-alike.
+        </em>
+      </p>
+    </section>
+
+    <section class="learn-section">
+      <h2>Team</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Name</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            team.map((member) => (
+              <tr>
+                <td>{member.role}</td>
+                <td>{member.name}</td>
+                <td>{member.location}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="learn-section">
+      <h2>Costing</h2>
+      <p>{costing.note}</p>
+      <p class="update-list__meta">Last updated: {costing.lastUpdated}</p>
+      {
+        costing.categories.map((category) => (
+          <div>
+            <h3>{category.name}</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Amount ({costing.currency})</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  category.items.map((item) => (
+                    <tr>
+                      <td>{item.item}</td>
+                      <td class="placeholder">
+                        {item.amount !== null ? item.amount.toLocaleString('en-IN') : 'TBD'}
+                      </td>
+                      <td>{item.status.replace('_', ' ')}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="learn-section">
+      <h2>Materials</h2>
+      <p>
+        Material specifications — CSEB mix ratios, lime proportions, stone types — will
+        be documented here as construction progresses.
+      </p>
+      <ul>
+        <li>CSEB mix design — <span class="placeholder">Coming soon</span></li>
+        <li>Lime mortar ratios — <span class="placeholder">Coming soon</span></li>
+        <li>Stone specifications — <span class="placeholder">Coming soon</span></li>
+        <li>Material sources and quantities — <span class="placeholder">Coming soon</span></li>
+      </ul>
+    </section>
+
+    <section class="learn-section">
+      <h2>Methods</h2>
+      <p>
+        Building methods are documented in the{' '}
+        <a href={`${import.meta.env.BASE_URL}learn/`}>Learn</a> section and cross-linked
+        from individual{' '}
+        <a href={`${import.meta.env.BASE_URL}progress/`}>phase pages</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

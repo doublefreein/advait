@@ -1,0 +1,36 @@
+---
+import type { MediaItem } from '../lib/media';
+import { isYouTube, mediaUrl } from '../lib/media';
+import MediaYouTube from './MediaYouTube.astro';
+
+interface Props {
+  image?: string;
+  video?: MediaItem;
+  alt?: string;
+  caption?: string;
+}
+
+const { image, video, alt = '', caption } = Astro.props;
+---
+
+{
+  video && isYouTube(video) ? (
+    <div class="media-hero media-hero--youtube">
+      <div class="media-hero__frame container">
+        <MediaYouTube
+          src={video.src}
+          alt={video.alt}
+          caption={caption ?? video.caption}
+          wide
+        />
+      </div>
+    </div>
+  ) : image ? (
+    <div class="media-hero">
+      <div class="media-hero__frame container">
+        <img src={mediaUrl(image)} alt={alt} loading="eager" decoding="async" />
+      </div>
+      {caption && <p class="media-hero__caption container">{caption}</p>}
+    </div>
+  ) : null
+}

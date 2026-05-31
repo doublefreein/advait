@@ -1,0 +1,58 @@
+[
+  {
+    "id": "measurement",
+    "title": "Measurement & Site Layout",
+    "status": "completed",
+    "order": 1,
+    "summary": "Site survey, boundaries, and layout marking."
+  },
+  {
+    "id": "excavation",
+    "title": "Excavation",
+    "status": "completed",
+    "order": 2,
+    "summary": "Earth cutting to required depth for foundation."
+  },
+  {
+    "id": "foundation",
+    "title": "Foundation",
+    "status": "completed",
+    "order": 3,
+    "summary": "Plinth level reached — foundation work complete."
+  },
+  {
+    "id": "plinth",
+    "title": "Plinth / Plinth Beam",
+    "status": "in_progress",
+    "order": 4,
+    "summary": "Plinth-level work — current focus."
+  },
+  {
+    "id": "walls",
+    "title": "Walls (CSEB / Stone)",
+    "status": "upcoming",
+    "order": 5,
+    "summary": "Compressed earth blocks and stone masonry."
+  },
+  {
+    "id": "roof",
+    "title": "Roof Structure",
+    "status": "upcoming",
+    "order": 6,
+    "summary": "Roof framing and covering."
+  },
+  {
+    "id": "plaster",
+    "title": "Lime Plaster & Finishes",
+    "status": "upcoming",
+    "order": 7,
+    "summary": "Lime plaster, washes, and interior finishes."
+  },
+  {
+    "id": "landscaping",
+    "title": "Landscaping & Regeneration",
+    "status": "upcoming",
+    "order": 8,
+    "summary": "Site restoration, planting, water management."
+  }
+]

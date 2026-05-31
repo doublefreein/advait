@@ -1,0 +1,35 @@
+---
+import type { MediaItem } from '../lib/media';
+import { isYouTube } from '../lib/media';
+import MediaFigure from './MediaFigure.astro';
+import MediaYouTube from './MediaYouTube.astro';
+
+interface Props {
+  items: MediaItem[];
+  title?: string;
+  columns?: 2 | 3;
+}
+
+const { items, title, columns = 3 } = Astro.props;
+
+if (items.length === 0) return;
+---
+
+<section class="media-gallery" aria-label={title ?? 'Photo gallery'}>
+  {title && <h2 class="media-gallery__title">{title}</h2>}
+  <div class={`media-gallery__grid media-gallery__grid--${columns}`}>
+    {
+      items.map((item) =>
+        isYouTube(item) ? (
+          <MediaYouTube
+            src={item.src}
+            alt={item.alt}
+            caption={item.caption}
+          />
+        ) : (
+          <MediaFigure src={item.src} alt={item.alt} caption={item.caption} />
+        )
+      )
+    }
+  </div>
+</section>

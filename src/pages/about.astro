@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageMediaBlock from '../components/PageMediaBlock.astro';
+import { site } from '../lib/site';
+---
+
+<BaseLayout
+  title="About"
+  description="About The Lion-Roar of Advait — a Mother Earth conscious construction project in Gorhe Khurd, Pune."
+>
+  <PageMediaBlock pageId="about" />
+  <div class="container">
+    <header class="page-header">
+      <h1>About the Project</h1>
+      <p class="hero__tagline">{site.tagline}</p>
+    </header>
+
+    <section class="learn-section prose">
+      <h2>Project Overview</h2>
+      <p>
+        The Lion-Roar of Advait embodies a Mother Earth conscious approach to construction
+        — honoring the wisdom of traditional building practices while creating structures
+        that breathe with the land.
+      </p>
+      <p>
+        This project demonstrates how we can build homes that are not just on the earth,
+        but <em>of</em> the earth, creating a harmonious relationship between human
+        habitation and natural systems.
+      </p>
+      <p>
+        Located in Gorhe Khurd, Pune, this project serves as a living example of
+        regenerative architecture that gives back to Mother Earth more than it takes.
+      </p>
+    </section>
+
+    <section class="learn-section">
+      <h2>Mother Earth Conscious Construction</h2>
+      <p>
+        Our building philosophy is rooted in reverence for Mother Earth and the
+        understanding that every construction decision impacts the delicate balance of
+        natural systems:
+      </p>
+      <ul>
+        <li>
+          <strong>Respectful Material Sourcing:</strong> We use only materials that can be
+          sustainably harvested without depleting natural resources
+        </li>
+        <li>
+          <strong>Zero Waste Construction:</strong> Every element is designed to return to
+          the earth naturally at the end of its lifecycle
+        </li>
+        <li>
+          <strong>Regenerative Design:</strong> Our structures actively contribute to soil
+          health and local ecosystem restoration
+        </li>
+        <li>
+          <strong>Sacred Geometry:</strong> Incorporating traditional principles of harmony
+          and proportion that reflect natural patterns
+        </li>
+        <li>
+          <strong>Community Stewardship:</strong> Building practices that strengthen local
+          communities and preserve traditional knowledge
+        </li>
+      </ul>
+      <p>
+        For detailed information about mud, soil &amp; lime construction methods, see our{' '}
+        <a href={`${import.meta.env.BASE_URL}learn/`}>Learn</a> section.
+      </p>
+    </section>
+
+    <section class="learn-section">
+      <h2>Inspiration &amp; References</h2>
+      <p>Our approach is inspired by successful sustainable construction projects across India:</p>
+      <ul>
+        <li>
+          <strong>Auroville Earth Institute, Tamil Nadu:</strong> Modern applications of
+          traditional earth building techniques —{' '}
+          <a href="https://www.earth-auroville.com/" rel="noopener">earth-auroville.com</a>
+        </li>
+        <li>
+          <strong>Hunnarshala Foundation, Gujarat:</strong> Pioneering earthquake-resistant
+          mud construction in Kutch —{' '}
+          <a href="https://www.hunnarshala.org/" rel="noopener">hunnarshala.org</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="learn-section">
+      <h2>About the Name</h2>
+      <p>
+        The name "Lion-Roar of Advait" draws inspiration from Swami Vivekananda's vision
+        of bringing ancient wisdom into modern practice:
+      </p>
+      <blockquote class="pull-quote">
+        Shankara left this Advaita philosophy in the hills and forests,<br />
+        while I have come to bring it out of those places and scatter it<br />
+        broadcast before the workaday world and society.<br /><br />
+        The lion-roar of Advait must respond in every hearth and home,<br />
+        in meadow and groves, over hills and plains.<br /><br />
+        Come all of you to my assistance and set yourselves to work.
+        <cite>— Swami Vivekananda</cite>
+      </blockquote>
+    </section>
+
+    <section class="learn-section">
+      <h2>Timeline</h2>
+      <p>{site.timeline}</p>
+    </section>
+
+    <section class="learn-section">
+      <h2>Contact &amp; Collaboration</h2>
+      <p>
+        We welcome collaboration with architects, builders, and sustainability enthusiasts
+        who share our vision of eco-friendly construction. For inquiries about the project
+        or opportunities to contribute, please contact us through{' '}
+        <a href="https://doublefree.in/">doublefree.in</a>.
+      </p>
+    </section>
+
+    <p class="philosophy-blurb mt-lg">
+      This project represents our commitment to building a more sustainable future, one
+      structure at a time, using methods that honor both tradition and innovation.
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import MediaHero from './MediaHero.astro';
+import MediaGallery from './MediaGallery.astro';
+import { getPageMedia } from '../lib/page-media';
+
+interface Props {
+  pageId: string;
+}
+
+const { pageId } = Astro.props;
+const media = getPageMedia(pageId);
+const hasHero = media.hero_image || media.hero_video;
+const hasGallery = media.gallery && media.gallery.length > 0;
+
+if (!hasHero && !hasGallery) return;
+---
+
+{
+  hasHero && (
+    <MediaHero
+      image={media.hero_image ?? undefined}
+      video={media.hero_video ?? undefined}
+      caption={media.hero_caption ?? undefined}
+    />
+  )
+}
+{
+  hasGallery && (
+    <div class="container">
+      <MediaGallery items={media.gallery!} />
+    </div>
+  )
+}

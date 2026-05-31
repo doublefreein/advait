@@ -1,0 +1,45 @@
+---
+import type { Phase } from '../lib/site';
+
+interface Props {
+  phases: Phase[];
+  compact?: boolean;
+}
+
+const { phases, compact = false } = Astro.props;
+
+const shortLabels: Record<string, string> = {
+  measurement: 'Meas',
+  excavation: 'Exc',
+  foundation: 'Found',
+  plinth: 'Plinth',
+  walls: 'Walls',
+  roof: 'Roof',
+  plaster: 'Plaster',
+  landscaping: 'Land',
+};
+---
+
+<div class="phase-tracker" role="list" aria-label="Construction progress">
+  <div class="phase-tracker__track">
+    {
+      phases.map((phase) => (
+        <div
+          class:list={[
+            'phase-tracker__step',
+            `phase-tracker__step--${phase.status}`,
+          ]}
+          role="listitem"
+        >
+          <span class="phase-tracker__node" aria-hidden="true" />
+          <span class="phase-tracker__label">
+            {compact ? shortLabels[phase.id] ?? phase.title.slice(0, 6) : phase.title}
+          </span>
+          <span class="sr-only">
+            {phase.title}: {phase.status.replace('_', ' ')}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</div>

@@ -1,0 +1,60 @@
+{
+  "_comment": "Copy into data/page-media.json — use GitHub paths or external image URLs",
+
+  "home": {
+    "hero_image": "/images/hero/site-aerial.webp",
+    "hero_video": null,
+    "hero_caption": "The site at Gorhe Khurd — May 2026"
+  },
+
+  "progress": {
+    "hero_image": "/images/hero/construction-overview.webp",
+    "gallery": [
+      {
+        "src": "/images/phases/foundation/01-stone-laying.webp",
+        "alt": "Foundation stone masonry",
+        "host": "github",
+        "caption": "Foundation phase — completed May 2026"
+      },
+      {
+        "type": "youtube",
+        "src": "https://youtu.be/VIDEO_ID",
+        "alt": "Excavation site walkthrough",
+        "caption": "Full video on YouTube"
+      }
+    ]
+  },
+
+  "learn": {
+    "hero_image": "/images/learn/cseb-blocks.webp",
+    "gallery": [
+      {
+        "src": "/images/learn/lime-plaster-sample.webp",
+        "alt": "Lime plaster finish sample"
+      }
+    ]
+  },
+
+  "open": {
+    "hero_image": null,
+    "gallery": [
+      {
+        "src": "/images/open/ground-plan-preview.png",
+        "alt": "Ground floor plan preview",
+        "caption": "CC-BY-NC-SA-4.0 — full PDF coming soon"
+      }
+    ]
+  },
+
+  "about": {
+    "hero_image": "/images/about/site-sunset.webp",
+    "gallery": []
+  },
+
+  "_external_image_example": {
+    "src": "https://pbs.twimg.com/media/Example?format=jpg&name=large",
+    "alt": "Site photo from X",
+    "host": "external",
+    "caption": "When GitHub storage is tight — use social CDN URL"
+  }
+}

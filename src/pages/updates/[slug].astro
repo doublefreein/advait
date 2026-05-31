@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaHero from '../../components/MediaHero.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
+import { getCollection, render } from 'astro:content';
+import { formatDate, phases } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('updates');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const phaseName = phases.find((p) => p.id === entry.data.phase)?.title;
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <article class="container">
+    <header class="page-header">
+      <p class="section__label">
+        <a href={`${import.meta.env.BASE_URL}updates/`}>Updates</a>
+        {phaseName && <> · {phaseName}</>}
+      </p>
+      <h1>{entry.data.title}</h1>
+      <p class="update-list__meta">{formatDate(entry.data.date)}</p>
+      {
+        entry.data.tags.length > 0 && (
+          <ul class="tags">
+            {entry.data.tags.map((tag) => (
+              <li class="tag">{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    {
+      (entry.data.featured_image || entry.data.featured_video) && (
+        <MediaHero
+          image={entry.data.featured_image}
+          video={entry.data.featured_video}
+          alt={entry.data.title}
+        />
+      )
+    }
+
+    {
+      entry.data.gallery.length > 0 && (
+        <MediaGallery items={entry.data.gallery} title="Photos &amp; videos" />
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
