@@ -46,20 +46,6 @@ export function statusLabel(status: PhaseStatus): string {
   return labels[status];
 }
 
-export function phaseShortLabel(title: string): string {
-  const shorts: Record<string, string> = {
-    measurement: 'Meas',
-    excavation: 'Exc',
-    foundation: 'Found',
-    plinth: 'Plinth',
-    walls: 'Walls',
-    roof: 'Roof',
-    plaster: 'Plaster',
-    landscaping: 'Land',
-  };
-  return shorts[title] ?? title.slice(0, 6);
-}
-
 export const site = {
   name: 'The Lion-Roar of Advait',
   tagline: 'Building in Harmony with Mother Earth',
