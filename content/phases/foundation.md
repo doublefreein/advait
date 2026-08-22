@@ -2,41 +2,29 @@
 title: "Foundation"
 phase_id: foundation
 order: 3
-hero_image: https://doublefree.in/assets/images/advait/LROA.JPG
-gallery:
-  - src: https://doublefree.in/assets/images/advait/LROA.JPG
-    alt: "Foundation and plinth level — preview"
-    host: external
-  - src: https://doublefree.in/assets/images/mud/rammed.png
-    alt: "Stone and earth construction detail"
-    host: external
+hero_image: /images/phases/foundation/rockSolid.jpeg
 methods:
-  - Stone masonry with lime-soil mortar
-  - Plinth level verification
-  - Minimal concrete at structural junctions only
+  - Trench leveling with small stones before concrete
+  - Plain cement concrete (PCC) blinding layer for a firm base
+  - Masonry steps to correct unlevel sections and keep loads transferring vertically
 materials:
-  - Locally sourced stone
-  - Lime-stabilized mortar
-  - Concrete (limited, structurally necessary points only)
+  - Small stones for trench leveling
+  - Plain cement concrete (PCC) — used sparingly, confined to wall lines where possible
+  - Locally sourced stone for the leveling steps
 lessons:
-  - Lime mortar requires adequate curing — do not rush to the next layer
-  - Pre-soak porous stone before laying to prevent moisture draw from mortar
-  - Document every use of concrete and the structural reason for it
+  - Store excavated boulders and murum on-site for reuse — nothing wasted
+  - Mark wall lines clearly before pouring PCC so it isn't spread under full room floors unnecessarily
+  - Check the PCC surface for level before it cures — correcting a slope afterward means building up with masonry steps rather than a clean pour
 ---
 
-Foundation work is complete and plinth level has been reached. Stone masonry laid with lime-soil mortar forms the base of this earth-conscious home.
+With excavation complete, the trenches were prepared for the stone foundation to sit on. Excavated boulders and murum were carefully stored aside rather than hauled away — material saved for later reuse.
 
-Concrete is used only where structurally necessary — a deliberate choice documented here for transparency. Every cubic foot of cement avoided is a step toward lower embodied energy.
+![Trench bottoms leveled with small stones before the PCC pour](/images/phases/foundation/pre-pcc.jpeg)
 
-## Why minimal concrete
+The trench bottoms were first built back up to level with small stones, then washed clean and topped with a layer of plain cement concrete (PCC) — a firm, even base for the stone masonry above. Concrete use was meant to stay confined to the wall lines; for the smaller rooms the floor area also got covered, an avoidable wastage noted here for transparency.
 
-| Location | Reason |
-|----------|--------|
-| Plinth beam junctions | Structural load transfer |
-| Column bases (if any) | Point load concentration |
+![PCC layer poured across the foundation trenches, with excavated boulders and stones stored aside in the background](/images/phases/foundation/pcc.jpeg)
 
-All other work uses stone, lime, and earth-based materials.
+Some sections of the PCC came out sloped rather than level. Instead of breaking and repouring, masonry steps were built over the sloped sections — carrying the load straight down instead of at an angle, and avoiding the risk of stones slipping sideways.
 
-## Related updates
-
-The May 2026 journal entry covers the foundation completion milestone in detail.
+See the [journal entry](/updates/2026-05-10-foundation-pcc-layer/) for the full write-up, including a video of the correction.

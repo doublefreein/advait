@@ -2,29 +2,25 @@
 title: "Walls (CSEB / Stone)"
 phase_id: walls
 order: 5
-hero_image: https://doublefree.in/assets/images/mud/adobe.png
-gallery:
-  - src: https://doublefree.in/assets/images/mud/adobe.png
-    alt: "Adobe and earth block walls — illustrative"
-    host: external
-  - src: https://doublefree.in/assets/images/mud/cob.png
-    alt: "Cob wall construction example"
-    host: external
+hero_image: /images/phases/walls/rainProtected.jpeg
 methods:
-  - Compressed stabilized earth blocks (CSEB) with lime
+  - Compressed stabilized earth blocks (CSEB) with lime, pressed on-site
+  - Curing blocks protected from rain under tarp before use
   - Stone masonry for selected elements
-  - Lime-soil mortars and plasters
 materials:
-  - CSEB blocks (on-site production planned)
+  - CSEB blocks — soil (much of it excavated on-site) stabilized with lime
   - Local stone
   - Lime-stabilized mortar
-lessons: []
+lessons:
+  - Freshly pressed CSEB blocks must be covered and protected from rain while curing, or the lime-stabilized soil washes out before it sets
 ---
 
-Compressed earth blocks and stone masonry will form the walls of The Lion-Roar of Advait. CSEB production on-site keeps transport emissions low and uses earth excavated during foundation work.
+Compressed stabilized earth blocks (CSEB) and stone masonry form the walls of The Lion-Roar of Advait. Each block is pressed from soil — much of it excavated on-site during the foundation stage — stabilized with a small amount of lime, rather than fired like a conventional brick. Once pressed, the blocks are covered and weighted down under tarp while curing, protected from rain until they're strong enough to handle.
 
-Stone masonry will complement CSEB in areas where the design calls for greater mass or aesthetic contrast.
+The technique draws on decades of earth-building research from the **Auroville Earth Institute** in Tamil Nadu, a pioneer of CSEB and lime-stabilized construction in India. Both the project's architect and contractor have their own ties to Auroville — a fitting lineage for the technique to arrive by.
+
+Stone masonry complements CSEB in areas where the design calls for greater mass or aesthetic contrast.
 
 ## Learn more
 
-See the [Learn](/learn/) section for details on CSEB production and lime-soil mortar ratios.
+See the [journal entry](/updates/2026-06-20-cseb-molding/) for the full write-up on molding and curing CSEB blocks, including a video of the press in action.

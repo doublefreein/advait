@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageMediaBlock from '../components/PageMediaBlock.astro';
 import { team, costing } from '../lib/site';
 import { df } from '../lib/doublefree-assets';
 ---
@@ -9,7 +8,6 @@ import { df } from '../lib/doublefree-assets';
   title="Open Data"
   description="Open designs, team credits, costing, and materials documentation for The Lion-Roar of Advait — shared under CC-BY-NC-SA-4.0."
 >
-  <PageMediaBlock pageId="open" />
   <div class="container">
     <header class="page-header">
       <h1>Open Data</h1>
@@ -20,6 +18,41 @@ import { df } from '../lib/doublefree-assets';
         (non-commercial, share-alike).
       </p>
     </header>
+
+    <section class="learn-section">
+      <h2>People involved</h2>
+      <p>Architects, engineers, and craftspeople contributing to this build. Follow linked sites to explore their work.</p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Name</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            team.map((member) => (
+              <tr>
+                <td>{member.role}</td>
+                <td>
+                  {
+                    member.website ? (
+                      <a href={member.website} rel="noopener noreferrer">
+                        {member.name}
+                      </a>
+                    ) : (
+                      member.name
+                    )
+                  }
+                </td>
+                <td>{member.location}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
 
     <section class="learn-section">
       <h2>Designs</h2>
@@ -62,30 +95,6 @@ import { df } from '../lib/doublefree-assets';
     </section>
 
     <section class="learn-section">
-      <h2>Team</h2>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Role</th>
-            <th>Name</th>
-            <th>Location</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            team.map((member) => (
-              <tr>
-                <td>{member.role}</td>
-                <td>{member.name}</td>
-                <td>{member.location}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </section>
-
-    <section class="learn-section">
       <h2>Costing</h2>
       <p>{costing.note}</p>
       <p class="update-list__meta">Last updated: {costing.lastUpdated}</p>
@@ -123,14 +132,15 @@ import { df } from '../lib/doublefree-assets';
     <section class="learn-section">
       <h2>Materials</h2>
       <p>
-        Material specifications — CSEB mix ratios, lime proportions, stone types — will
-        be documented here as construction progresses.
+        The lime, m-sand, surkhi and soil mortar mix used in place of cement — sourcing,
+        soaking, and how it's used on site — is documented in the{' '}
+        <a href={`${import.meta.env.BASE_URL}updates/2026-05-20-mortar-mix/`}>journal</a>
+        and cross-linked from the{' '}
+        <a href={`${import.meta.env.BASE_URL}progress/foundation/`}>foundation phase</a>.
       </p>
       <ul>
         <li>CSEB mix design — <span class="placeholder">Coming soon</span></li>
-        <li>Lime mortar ratios — <span class="placeholder">Coming soon</span></li>
         <li>Stone specifications — <span class="placeholder">Coming soon</span></li>
-        <li>Material sources and quantities — <span class="placeholder">Coming soon</span></li>
       </ul>
     </section>
 
@@ -138,7 +148,7 @@ import { df } from '../lib/doublefree-assets';
       <h2>Methods</h2>
       <p>
         Building methods are documented in the{' '}
-        <a href={`${import.meta.env.BASE_URL}learn/`}>Learn</a> section and cross-linked
+        <a href={`${import.meta.env.BASE_URL}updates/`}>journal</a> and cross-linked
         from individual{' '}
         <a href={`${import.meta.env.BASE_URL}progress/`}>phase pages</a>.
       </p>

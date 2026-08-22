@@ -1,5 +1,6 @@
 ---
 import type { Phase } from '../lib/site';
+import { phaseColor } from '../lib/site';
 
 interface Props {
   phases: Phase[];
@@ -17,6 +18,7 @@ const { phases } = Astro.props;
             'phase-tracker__step',
             `phase-tracker__step--${phase.status}`,
           ]}
+          style={`--phase-color: ${phaseColor(phase.id)}`}
           role="listitem"
         >
           <span class="phase-tracker__node" aria-hidden="true" />

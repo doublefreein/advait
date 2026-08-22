@@ -13,23 +13,39 @@ interface Props {
 const { items, title, columns = 3 } = Astro.props;
 
 if (items.length === 0) return;
+
+// Videos are extra, watch-if-curious material — a horizontally scrollable
+// strip rather than stacked full-width rows. Photos keep the grid.
+const videos = items.filter((item) => isYouTube(item));
+const images = items.filter((item) => !isYouTube(item));
 ---
 
 <section class="media-gallery" aria-label={title ?? 'Photo gallery'}>
   {title && <h2 class="media-gallery__title">{title}</h2>}
-  <div class={`media-gallery__grid media-gallery__grid--${columns}`}>
-    {
-      items.map((item) =>
-        isYouTube(item) ? (
-          <MediaYouTube
-            src={item.src}
-            alt={item.alt}
-            caption={item.caption}
-          />
-        ) : (
-          <MediaFigure src={item.src} alt={item.alt} caption={item.caption} />
-        )
-      )
-    }
-  </div>
+
+  {
+    videos.length > 0 && (
+      <div class="media-gallery__videos" role="list">
+        {
+          videos.map((item) => (
+            <div class="media-gallery__video-item" role="listitem">
+              <MediaYouTube src={item.src} alt={item.alt} caption={item.caption} />
+            </div>
+          ))
+        }
+      </div>
+    )
+  }
+
+  {
+    images.length > 0 && (
+      <div class={`media-gallery__grid media-gallery__grid--${columns}`}>
+        {
+          images.map((item) => (
+            <MediaFigure src={item.src} alt={item.alt} caption={item.caption} />
+          ))
+        }
+      </div>
+    )
+  }
 </section>

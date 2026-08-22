@@ -24,6 +24,15 @@ if (!phaseEntry) {
 
 const { Content } = await render(phaseEntry);
 
+// Skip the top hero when the same photo is already placed (with its own
+// caption/context) further down in the body — avoids showing it twice.
+const heroImageRepeatedInBody = Boolean(
+  phaseEntry.data.hero_image && phaseEntry.body?.includes(phaseEntry.data.hero_image)
+);
+const showHero =
+  Boolean(phaseEntry.data.hero_video) ||
+  (Boolean(phaseEntry.data.hero_image) && !heroImageRepeatedInBody);
+
 const allUpdates = await getCollection('updates');
 const relatedUpdates = allUpdates
   .filter((u) => u.data.phase === phaseId)
@@ -47,7 +56,7 @@ const relatedUpdates = allUpdates
     </header>
 
     {
-      (phaseEntry.data.hero_image || phaseEntry.data.hero_video) && (
+      showHero && (
         <MediaHero
           image={phaseEntry.data.hero_image}
           video={phaseEntry.data.hero_video}
@@ -107,7 +116,7 @@ const relatedUpdates = allUpdates
 
     {
       relatedUpdates.length > 0 && (
-        <section class="section">
+        <section class="section" id="related-updates">
           <h2>Related Updates</h2>
           <ul class="update-list">
             {

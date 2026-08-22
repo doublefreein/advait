@@ -1,0 +1,63 @@
+---
+/** Full-screen zoom for content images (prose, gallery, hero). */
+---
+
+<dialog id="image-lightbox" class="image-lightbox" aria-label="Enlarged image">
+  <button type="button" class="image-lightbox__close" aria-label="Close">×</button>
+  <div class="image-lightbox__frame">
+    <img class="image-lightbox__img" alt="" />
+  </div>
+  <p class="image-lightbox__hint">Esc or click outside to close</p>
+</dialog>
+
+<script>
+  const ZOOMABLE = '.prose img:not(.prose-logo), .media-figure img, .media-hero img';
+
+  function initImageLightbox() {
+    if (document.documentElement.dataset.lightboxReady) return;
+
+    const dialog = document.getElementById('image-lightbox');
+    if (!(dialog instanceof HTMLDialogElement)) return;
+
+    const dialogImg = dialog.querySelector('.image-lightbox__img');
+    if (!(dialogImg instanceof HTMLImageElement)) return;
+
+    document.documentElement.dataset.lightboxReady = 'true';
+
+    const closeBtn = dialog.querySelector('.image-lightbox__close');
+
+    const open = (img: HTMLImageElement) => {
+      dialogImg.src = img.currentSrc || img.src;
+      dialogImg.alt = img.alt;
+      dialog.showModal();
+      document.body.classList.add('lightbox-open');
+    };
+
+    const close = () => {
+      if (!dialog.open) return;
+      dialog.close();
+    };
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (!target.matches(ZOOMABLE)) return;
+      event.preventDefault();
+      open(target);
+    });
+
+    closeBtn?.addEventListener('click', close);
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    dialog.addEventListener('close', () => {
+      dialogImg.removeAttribute('src');
+      document.body.classList.remove('lightbox-open');
+    });
+  }
+
+  initImageLightbox();
+  document.addEventListener('astro:page-load', initImageLightbox);
+</script>

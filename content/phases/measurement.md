@@ -2,27 +2,30 @@
 title: "Measurement & Site Layout"
 phase_id: measurement
 order: 1
-hero_image: https://doublefree.in/assets/images/advait/LROA.JPG
-gallery:
-  - src: https://doublefree.in/assets/images/advait/LROA.JPG
-    alt: "Site layout and footprint — preview"
-    host: external
+hero_image: /images/phases/measurement/lineout.jpeg
 methods:
   - Site boundary survey
   - Footprint marking with reference pegs
   - Orientation alignment for light and ventilation
+  - Hand demolition of existing structure with material salvage
 materials:
   - Surveying instruments
   - Reference pegs and string lines
+  - Salvaged tin sheets and angles from old structure
 lessons:
   - Confirm boundaries with all stakeholders before marking
   - Note seasonal sun angles when orienting the building
+  - Plan for reuse of demolition debris before dismantling begins
 ---
 
-Site survey, boundaries, and layout marking established the foundation for everything that followed at Gorhe Khurd.
+Once the base design was finalised, work on the ground began with what was already there.
 
-The building footprint was laid out to work with the natural contours of the land rather than against them. Reference points set during this phase remain in use throughout construction.
+A small storage room stood on the plot — built in cement and concrete, with no place in the new plan. It had to come down. Because the debris would later be needed as fill for the foundation, the structure was dismantled by hand rather than mechanically demolished. Materials that could be reused — tin sheets, angles, and similar fittings — were salvaged on site.
 
-## Related updates
+![Workers dismantling the old cement storage room by hand](/images/phases/measurement/oldStructure.jpeg)
 
-Journal entries tagged with the measurement phase document the day-to-day progress of this stage.
+With the plot cleared, line-out was taken and pivot points were marked. The building footprint was drawn in lime on the earth, stake by stake, so every subsequent phase would have a true reference.
+
+![Building footprint marked with white lime lines and reference stakes](/images/phases/measurement/lineout.jpeg)
+
+See the [journal entry](/updates/2026-03-measurement-layout/) for the full write-up from this phase.

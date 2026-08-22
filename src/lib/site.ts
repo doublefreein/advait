@@ -16,6 +16,7 @@ export interface TeamMember {
   role: string;
   name: string;
   location: string;
+  website?: string;
 }
 
 export const phases = (phasesData as Phase[]).sort((a, b) => a.order - b.order);
@@ -46,6 +47,29 @@ export function statusLabel(status: PhaseStatus): string {
   return labels[status];
 }
 
+/**
+ * One color per construction phase — shared by the phase tracker and the
+ * journal timeline so a dot's color always identifies the same phase in
+ * both places. Validated as a categorical palette (CVD-safe, contrast,
+ * chroma) against the site's cream background; do not add a 9th hue for
+ * phase ids outside this list (e.g. pre-construction "introduction" posts)
+ * — those fall back to a neutral, non-identity color instead.
+ */
+const phaseColors: Record<string, string> = {
+  measurement: '#3A6BA8',
+  excavation: '#B85C38',
+  foundation: '#0F8F7A',
+  plinth: '#B8862E',
+  walls: '#93475F',
+  roof: '#7C9124',
+  plaster: '#7A3F9E',
+  landscaping: '#B33A28',
+};
+
+export function phaseColor(phaseId: string): string {
+  return phaseColors[phaseId] ?? 'var(--color-text-light)';
+}
+
 export const site = {
   name: 'The Lion-Roar of Advait',
   tagline: 'Building in Harmony with Mother Earth',
@@ -60,8 +84,7 @@ export const site = {
 export const navItems = [
   { href: '/', label: 'Home' },
   { href: '/progress/', label: 'Progress' },
-  { href: '/updates/', label: 'Updates' },
-  { href: '/learn/', label: 'Learn' },
+  { href: '/updates/', label: 'Journal' },
   { href: '/open/', label: 'Open Data' },
   { href: '/about/', label: 'About' },
 ];

@@ -16,6 +16,7 @@ const filtered = filterPhase
 const phaseTitle = filterPhase
   ? phases.find((p) => p.id === filterPhase)?.title
   : null;
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout
@@ -62,5 +63,9 @@ const phaseTitle = filterPhase
         ))
       }
     </ul>
+
+    <nav class="journal-nav" aria-label="Journal navigation">
+      <a href={`${base}#journal`} class="journal-nav__link">← Back to timeline</a>
+    </nav>
   </div>
 </BaseLayout>

@@ -1,5 +1,11 @@
 [
   {
+    "role": "Client",
+    "name": "Shri Yogesh Ashok Powar",
+    "location": "Pune",
+    "website": "https://yogeshpowar.github.io/blog/"
+  },
+  {
     "role": "Architectural Design",
     "name": "Shri Adwait Patankar",
     "location": "Satara"
@@ -7,11 +13,6 @@
   {
     "role": "Lead Contractor",
     "name": "Shri Vishal Walunj",
-    "location": "Pune"
-  },
-  {
-    "role": "Client",
-    "name": "Shri Yogesh Ashok Powar",
     "location": "Pune"
   }
 ]

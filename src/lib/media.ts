@@ -63,3 +63,38 @@ export function youtubeEmbedUrl(id: string): string {
 export function youtubeThumbnailUrl(id: string): string {
   return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 }
+
+export interface UpdateThumbnailSource {
+  featured_image?: string;
+  featured_video?: MediaItem;
+  gallery?: MediaItem[];
+  body?: string;
+}
+
+/** First `![alt](url)` image in markdown body */
+export function firstMarkdownImage(body: string): string | null {
+  const match = body.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/);
+  return match?.[1] ?? null;
+}
+
+/** Best thumbnail for a journal entry — frontmatter first, then inline markdown images */
+export function getUpdateThumbnail(source: UpdateThumbnailSource): string | null {
+  if (source.featured_image) return mediaUrl(source.featured_image);
+
+  const galleryImage = source.gallery?.find(
+    (item) => item.type !== 'youtube' && item.src
+  );
+  if (galleryImage) return mediaUrl(galleryImage.src);
+
+  if (source.featured_video) {
+    const id = youtubeId(source.featured_video.src);
+    if (id) return youtubeThumbnailUrl(id);
+  }
+
+  if (source.body) {
+    const inline = firstMarkdownImage(source.body);
+    if (inline) return mediaUrl(inline);
+  }
+
+  return null;
+}

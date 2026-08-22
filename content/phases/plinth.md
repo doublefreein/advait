@@ -2,28 +2,32 @@
 title: "Plinth / Plinth Beam"
 phase_id: plinth
 order: 4
-hero_image: https://doublefree.in/assets/images/advait/LROA.JPG
-gallery:
-  - src: https://doublefree.in/assets/images/advait/LROA.JPG
-    alt: "Plinth level work in progress — preview"
-    host: external
-    caption: "Current focus — replace with live site photos"
+hero_image: /images/phases/plinth/plinth.jpeg
 methods:
-  - Plinth beam formwork and reinforcement (where required)
-  - Lime-concrete or minimal cement at beam only
-  - Damp-proof course preparation
+  - "Kalache Bandhakam — stone masonry left rough below ground, finished face above"
+  - Stone masonry plinth walls, built up past 4ft
+  - Water storage tank (7-day capacity) built under the courtyard instead of a separate dug pit
+  - Plinth beam formwork and reinforcement to follow
 materials:
-  - Stone / brick for plinth wall
+  - Stone for plinth walls
+  - Brick and mortar for the water tank lining
   - Lime mortar
-  - Reinforcement (minimal, at beam only)
 lessons:
+  - Extra plinth height doesn't have to be wasted space — it can double as room for underground services
+  - Locating the water tank under the courtyard avoided a separate excavation elsewhere on the plot
   - Plinth beam work bridges foundation and wall — precision here saves wall alignment issues later
 ---
 
-Plinth-level work is the current focus of construction. The plinth beam ties the foundation together and provides the base upon which CSEB and stone walls will rise.
+With the foundation complete, stone masonry plinth walls went up — and came in higher than originally planned, well over 4 feet. The technique used is locally called **Kalache Bandhakam**: the stonework is left rough below ground, and the same wall gets a finished, dressed face above ground.
 
-This phase represents the transition from below-ground to above-ground construction — a visible shift that changes the character of the site daily.
+![Close-up of the plinth wall showing the dressed, finished stone face above ground](/images/phases/plinth/Kaliche.jpeg)
+
+That extra height opened up a possibility. The build needed underground water storage with 7 days of capacity. Rather than digging a separate pit elsewhere on the plot, the tank was built directly under the courtyard, using the space the taller plinth already created.
+
+![Brick-lined water storage tank built under the courtyard, within the plinth structure](/images/phases/plinth/tankUnderCourtyard.jpeg)
 
 ## Status
 
-Work is **in progress**. Updates will be published in the journal as milestones are reached.
+Plinth beam work is now the focus, building on top of these walls.
+
+See the [journal entry](/updates/2026-06-05-plinth-water-tank/) for the full write-up, including a walkthrough video of the finished plinth.

@@ -1,17 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhaseTracker from '../components/PhaseTracker.astro';
-import UpdateCard from '../components/UpdateCard.astro';
+import JournalTimeline from '../components/JournalTimeline.astro';
 import MediaHero from '../components/MediaHero.astro';
 import { getCollection } from 'astro:content';
 import { phases, site } from '../lib/site';
 import { getPageMedia } from '../lib/page-media';
 
 const allUpdates = await getCollection('updates');
-const latestUpdates = allUpdates
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
-
 const homeMedia = getPageMedia('home');
 ---
 
@@ -38,48 +34,7 @@ const homeMedia = getPageMedia('home');
     <div class="container">
       <p class="section__label text-center">Construction Progress</p>
       <PhaseTracker phases={phases} />
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section__header">
-        <p class="section__label">Latest Updates</p>
-      </div>
-      <div class="card-grid">
-        {
-          latestUpdates.map((entry) => (
-            <UpdateCard
-              title={entry.data.title}
-              date={entry.data.date}
-              summary={entry.data.summary}
-              slug={entry.id}
-              featured_image={entry.data.featured_image}
-            />
-          ))
-        }
-      </div>
-      <p class="text-center mt-lg">
-        <a href={`${import.meta.env.BASE_URL}updates/`} class="btn btn--secondary">
-          All journal entries
-        </a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <blockquote class="philosophy-blurb">
-        This project demonstrates how we can build homes that are not just on the earth,
-        but <em>of</em> the earth — creating a harmonious relationship between human
-        habitation and natural systems.
-      </blockquote>
-      <div class="cta-row">
-        <a href={`${import.meta.env.BASE_URL}learn/`} class="btn">Learn how we build</a>
-        <a href={`${import.meta.env.BASE_URL}open/`} class="btn btn--secondary">
-          Open designs &amp; costing
-        </a>
-      </div>
+      <JournalTimeline updates={allUpdates} />
     </div>
   </section>
 </BaseLayout>
