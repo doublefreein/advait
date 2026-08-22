@@ -4,8 +4,8 @@ import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { visit } from 'unist-util-visit';
 
-const base = process.env.BASE_PATH || '/TheLionLoarOfAdwait';
-const site = process.env.SITE_URL || 'https://doublefree.github.io';
+const base = process.env.BASE_PATH || '/advait';
+const site = process.env.SITE_URL || 'https://doublefree.in';
 const basePath = base.endsWith('/') ? base : `${base}/`;
 
 /** Mark images under /images/logos/ (crests, symbols) as small, non-zoomable inline logos */

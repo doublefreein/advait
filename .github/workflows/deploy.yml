@@ -31,7 +31,10 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io
+          # Served from the custom domain doublefree.in/<repo>/, not the raw
+          # github.io URL — canonical/OG/sitemap/RSS links must match where
+          # the site is actually reachable, not just where it's built from.
+          SITE_URL: https://doublefree.in
 
       - uses: actions/upload-pages-artifact@v3
         with:
