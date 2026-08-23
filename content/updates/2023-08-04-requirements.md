@@ -10,7 +10,7 @@ This note captures the people, place, and priorities that shaped the earliest de
 
 ## About the owner family
 
-Yogesh is an IT professional working in the fintech domain. Namrata was also an IT professional and is now a homemaker. Their daughter, Rujula, was born in 2012 and is currently in school.
+Yogesh is an IT professional working in the fintech domain. Namrata was also an IT professional; today she takes care of home and family, is a practicing and learning student of Hindustani classical singing, holds a keen interest in Indology, and contributes to free and open-source software. Their daughter, Rujula, was born in 2012 and is currently in school.
 
 Yogesh is a triathlete and loves cycling, running, and swimming. That naturally influenced the choice of location: a quiet, nature-rich setting. The site is near the backwaters of Khadakwasla Dam, at the base of Sinhagad, along the Sinhagad–Panshet road. This is planned as a weekend home rather than a primary residence.
 
