@@ -23,4 +23,4 @@ Stone masonry complements CSEB in areas where the design calls for greater mass 
 
 ## Learn more
 
-See the [journal entry](/updates/2026-06-20-cseb-molding/) for the full write-up on molding and curing CSEB blocks, including a video of the press in action.
+See the [journal entry](/updates/2026-06-20-cseb-molding/) for the full write-up on molding and curing CSEB blocks, including a video of the press in action and the lab test results (average compressive strength 9.89 N/mm², water absorption 12.1%).

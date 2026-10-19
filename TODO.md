@@ -13,8 +13,8 @@ On hovering on the x or click on the x it can show the title of the journal entr
 11. [ ] the chronological post should also have `next` at the up and bottom
         right for  viewers to go to next post when clicked.
 12. [ ] Added another image name as brick.jpeg add that as the post cover
-13. [ ] Mention that load testing for brick is pending which will be done soon.
-14. [ ] git commit with author as `Doublefree<doublefreein@gmail.com>
+13. [x] Mention that load testing for brick is pending which will be done soon.
+14. [x] git commit with author as `Doublefree<doublefreein@gmail.com>
 15. [x] Why is the need of separate  /progress page when main page has all the
         things covered?
 16. [x] Add this video https://www.youtube.com/shorts/cTHJYOL1gl8 in bricks
