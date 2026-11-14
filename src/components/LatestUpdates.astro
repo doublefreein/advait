@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDateShort, phaseColor, phases } from '../lib/site';
+import { formatDateShort, phaseColor } from '../lib/site';
 import { getUpdateThumbnail } from '../lib/media';
+import PhaseTag from './PhaseTag.astro';
 
 interface Props {
   updates: CollectionEntry<'updates'>[];
@@ -12,12 +13,6 @@ interface Props {
 const { updates, limit = 3 } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
-function phaseLabel(phaseId: string): string {
-  const phase = phases.find((p) => p.id === phaseId);
-  if (phase) return phase.title;
-  return phaseId.charAt(0).toUpperCase() + phaseId.slice(1);
-}
-
 const entries = [...updates]
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, limit)
@@ -27,7 +22,7 @@ const entries = [...updates]
     summary: entry.data.summary,
     date: formatDateShort(entry.data.date),
     isoDate: entry.data.date.toISOString().slice(0, 10),
-    phase: phaseLabel(entry.data.phase),
+    phase: entry.data.phase,
     initial: entry.data.phase.charAt(0).toUpperCase(),
     color: phaseColor(entry.data.phase),
     thumbnail: getUpdateThumbnail({
@@ -71,7 +66,7 @@ const entries = [...updates]
               )}
               <div class="latest-updates__body">
                 <p class="latest-updates__meta">
-                  <span class="latest-updates__phase">{entry.phase}</span>
+                  <PhaseTag phase={entry.phase} />
                   <span class="latest-updates__sep" aria-hidden="true">·</span>
                   <time datetime={entry.isoDate}>{entry.date}</time>
                 </p>
@@ -127,6 +122,8 @@ const entries = [...updates]
     height: 100%;
     padding: 0.75rem;
     border: 1px solid var(--color-border);
+    /* Stage colour accent (matches the phase tracker node) */
+    border-left: 4px solid var(--phase-color);
     border-radius: var(--radius);
     background: var(--color-bg);
     color: inherit;
@@ -137,6 +134,7 @@ const entries = [...updates]
   .latest-updates__card:hover {
     color: inherit;
     border-color: var(--color-accent-soft);
+    border-left-color: var(--phase-color);
     box-shadow: 0 2px 12px rgba(44, 36, 22, 0.06);
   }
 
@@ -144,6 +142,7 @@ const entries = [...updates]
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-color: var(--color-accent-soft);
+    border-left-color: var(--phase-color);
   }
 
   .latest-updates__media {
@@ -194,11 +193,6 @@ const entries = [...updates]
     color: var(--color-text-light);
     margin: 0 0 0.1rem;
     line-height: 1.4;
-  }
-
-  .latest-updates__phase {
-    font-weight: 600;
-    color: var(--phase-color, var(--color-accent));
   }
 
   .latest-updates__title {
@@ -252,6 +246,14 @@ const entries = [...updates]
       gap: 0;
       padding: 0;
       overflow: hidden;
+      border-left: 1px solid var(--color-border);
+      border-top: 4px solid var(--phase-color);
+    }
+
+    .latest-updates__card:hover,
+    .latest-updates__card:focus-visible {
+      border-left-color: var(--color-accent-soft);
+      border-top-color: var(--phase-color);
     }
 
     .latest-updates__media {

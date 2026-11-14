@@ -1,6 +1,18 @@
 ---
+/**
+ * Construction "build line": stages and the journal posts under each.
+ *
+ * Two renderings of the same data, switched purely by CSS (one is
+ * `display: none` at each breakpoint, so only one is ever in the
+ * accessibility tree):
+ *   - < 960px: a vertical rail; stages with posts are native <details>.
+ *   - >= 960px: a metro-map board; 8 columns, posts as tiles, always visible.
+ * No JavaScript is needed for either.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import type { Phase } from '../lib/site';
-import { phaseColor } from '../lib/site';
+import { formatDateShort, phaseColor } from '../lib/site';
 
 interface Props {
   phases: Phase[];
@@ -36,11 +48,57 @@ const valueText = allDone
       inProgressCount ? `, ${inProgressCount} in progress` : ''
     }`;
 
-function stateText(phase: Phase): string {
-  if (phase.status === 'completed') return 'Done';
-  if (phase.status === 'in_progress') return 'Now';
-  return phase.id === firstUpcomingId ? 'Next' : 'Upcoming';
+// Posts grouped by phase id, oldest first.
+type Update = CollectionEntry<'updates'>;
+const updates = await getCollection('updates');
+const byPhase = new Map<string, Update[]>();
+for (const u of [...updates].sort((a, b) => a.data.date.getTime() - b.data.date.getTime())) {
+  const list = byPhase.get(u.data.phase) ?? [];
+  list.push(u);
+  byPhase.set(u.data.phase, list);
 }
+
+const postsLabel = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
+const toPost = (u: Update) => ({
+  href: `${base}updates/${u.id}/`,
+  title: u.data.title,
+  date: formatDateShort(u.data.date),
+  iso: u.data.date.toISOString().slice(0, 10),
+});
+
+const prelude = (byPhase.get('introduction') ?? []).map(toPost);
+
+const stages = phases.map((phase, i) => {
+  const posts = (byPhase.get(phase.id) ?? []).map(toPost);
+  const linked = phase.status !== 'upcoming' || posts.length > 0;
+  const status =
+    phase.status === 'completed'
+      ? 'Done'
+      : phase.status === 'in_progress'
+        ? 'Now'
+        : !linked
+          ? 'Not started'
+          : phase.id === firstUpcomingId
+            ? 'Next'
+            : 'Upcoming';
+  const statusA11y = phase.status === 'in_progress' ? 'in progress' : status.toLowerCase();
+  const countText = posts.length ? postsLabel(posts.length) : '';
+  return {
+    phase,
+    posts,
+    linked,
+    status,
+    countText,
+    href: `${base}progress/${phase.id}/`,
+    color: phaseColor(phase.id),
+    // Rail segment leading from this station to the next one is "built".
+    lineBuilt: i < currentIndex,
+    a11yName: [phase.title, statusA11y, countText || (linked ? 'no posts yet' : '')]
+      .filter(Boolean)
+      .join(', '),
+  };
+});
+const preludeColor = 'var(--color-text-light)';
 ---
 
 <div class="phase-tracker">
@@ -76,33 +134,778 @@ function stateText(phase: Phase): string {
     </div>
   </div>
 
-  <ol class="phase-tracker__track" aria-label="Construction stages">
+  {/* ───────── Mobile / tablet: vertical rail ───────── */}
+  <ol class="rail" aria-label="Construction stages and journal entries">
     {
-      phases.map((phase) => (
+      prelude.length > 0 && (
         <li
-          class:list={[
-            'phase-tracker__step',
-            `phase-tracker__step--${phase.status}`,
-          ]}
-          style={`--phase-color: ${phaseColor(phase.id)}`}
+          class:list={['rail__station', 'rail__station--prelude', { 'rail__station--built': currentIndex >= 0 }]}
+          style={`--phase-color: ${preludeColor}`}
         >
-          <a
-            class="phase-tracker__link"
-            href={`${base}progress/${phase.id}/`}
-            aria-current={phase.status === 'in_progress' ? 'step' : undefined}
-          >
-            <span class="phase-tracker__node" aria-hidden="true" />
-            <span class="phase-tracker__label">{phase.title}</span>
-            <span class="phase-tracker__state">
-              <span class="sr-only">— </span>
-              {stateText(phase)}
-            </span>
-            <span class="phase-tracker__chevron" aria-hidden="true">
-              ›
-            </span>
-          </a>
+          <details>
+            <summary class="rail__row">
+              <span class="rail__node" aria-hidden="true" />
+              <span class="rail__text">
+                <span class="rail__title">Before construction</span>
+                <span class="rail__status">Planning</span>
+              </span>
+              <span class="rail__pill">
+                {postsLabel(prelude.length)}
+                <span class="rail__arrow" aria-hidden="true">▸</span>
+              </span>
+            </summary>
+            <ul class="rail__posts">
+              {prelude.map((p) => (
+                <li class="rail__post">
+                  <a href={p.href}>
+                    <time class="rail__post-date" datetime={p.iso}>{p.date}</time>
+                    <span class="rail__post-title">{p.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </li>
-      ))
+      )
+    }
+    {
+      stages.map((s) => {
+        const rowInner = (
+          <>
+            <span class="rail__node" aria-hidden="true" />
+            <span class="rail__text">
+              <span class="rail__title">{s.phase.title}</span>
+              <span class="rail__status">{s.status}</span>
+            </span>
+          </>
+        );
+        return (
+          <li
+            class:list={[
+              'rail__station',
+              `rail__station--${s.phase.status}`,
+              { 'rail__station--built': s.lineBuilt, 'rail__station--static': !s.linked },
+            ]}
+            style={`--phase-color: ${s.color}`}
+          >
+            {s.posts.length > 0 ? (
+              <details open={s.phase.status === 'in_progress'}>
+                <summary class="rail__row">
+                  {rowInner}
+                  <span class="rail__pill">
+                    {s.countText}
+                    <span class="rail__arrow" aria-hidden="true">▸</span>
+                  </span>
+                </summary>
+                <ul class="rail__posts">
+                  {s.posts.map((p) => (
+                    <li class="rail__post">
+                      <a href={p.href}>
+                        <time class="rail__post-date" datetime={p.iso}>{p.date}</time>
+                        <span class="rail__post-title">{p.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                  <li class="rail__post rail__post--stage">
+                    <a href={s.href}>
+                      Stage page<span class="sr-only">: {s.phase.title}</span> →
+                    </a>
+                  </li>
+                </ul>
+              </details>
+            ) : s.linked ? (
+              <a
+                class="rail__row rail__row--link"
+                href={s.href}
+                aria-current={s.phase.status === 'in_progress' ? 'step' : undefined}
+              >
+                {rowInner}
+                <span class="rail__chevron" aria-hidden="true">›</span>
+              </a>
+            ) : (
+              <div class="rail__row rail__row--static">{rowInner}</div>
+            )}
+          </li>
+        );
+      })
     }
   </ol>
+
+  {/* ───────── Desktop: metro-map board ───────── */}
+  <div class="board">
+    {
+      prelude.length > 0 && (
+        <section class="board__prelude" style={`--phase-color: ${preludeColor}`} aria-label="Before construction">
+          <p class="board__prelude-label">
+            <span class="board__node board__node--small" aria-hidden="true" />
+            Before construction
+          </p>
+          <ul class="board__prelude-posts">
+            {prelude.map((p) => (
+              <li>
+                <a class="tile tile--inline" href={p.href}>
+                  <time class="tile__date" datetime={p.iso}>{p.date}</time>
+                  <span class="tile__title">{p.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <ol class="board__grid" aria-label="Construction stages and journal entries">
+      {
+        stages.map((s) => (
+          <li
+            class:list={[
+              'board__col',
+              `board__col--${s.phase.status}`,
+              { 'board__col--built': s.lineBuilt, 'board__col--static': !s.linked },
+            ]}
+            style={`--phase-color: ${s.color}`}
+          >
+            <div class="board__head">
+              <span class="board__node" aria-hidden="true" />
+              {s.linked ? (
+                <a
+                  class="board__title"
+                  href={s.href}
+                  aria-label={s.a11yName}
+                  aria-current={s.phase.status === 'in_progress' ? 'step' : undefined}
+                >
+                  {s.phase.title}
+                </a>
+              ) : (
+                <span class="board__title">{s.phase.title}</span>
+              )}
+              <span class="board__meta" aria-hidden={s.linked ? 'true' : undefined}>
+                {s.phase.status === 'in_progress' ? (
+                  <>
+                    <strong>Now</strong>
+                    {s.countText && ` · ${s.countText}`}
+                  </>
+                ) : s.linked ? (
+                  s.countText || s.status
+                ) : (
+                  'Upcoming'
+                )}
+              </span>
+            </div>
+            {s.posts.length > 0 ? (
+              <ul class="board__tiles">
+                {s.posts.map((p) => (
+                  <li>
+                    <a class="tile" href={p.href}>
+                      <time class="tile__date" datetime={p.iso}>{p.date}</time>
+                      <span class="tile__title">{p.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              !s.linked && <p class="tile tile--placeholder">Not started</p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </div>
+
+<style>
+  /* ── Summary + progress bar ─────────────────────────── */
+  /* Derived colours must be declared where --phase-color is set */
+  .rail__station,
+  .board__col,
+  .board__prelude {
+    --tint: color-mix(in srgb, var(--phase-color) 8%, var(--color-bg));
+    --ink: color-mix(in srgb, var(--phase-color) 60%, var(--color-text));
+  }
+
+  .phase-tracker {
+    --dash: var(--color-border-strong);
+    padding: var(--space-sm) 0 0;
+    max-width: var(--max-width-narrow);
+    margin: 0 auto;
+  }
+
+  .phase-tracker__summary {
+    max-width: 28rem;
+    margin: 0 auto var(--space-md);
+    text-align: center;
+  }
+
+  .phase-tracker__status {
+    margin: 0 0 var(--space-xs);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    text-wrap: balance;
+  }
+
+  .phase-tracker__status-count {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .phase-tracker__status-title {
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .phase-tracker__status-sep {
+    display: none;
+  }
+
+  .phase-tracker__bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+
+  .phase-tracker__bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent-soft);
+  }
+
+  /* ── Mobile / tablet rail ───────────────────────────── */
+  .rail {
+    --gutter: 1.7rem; /* width of the rail column */
+    --rail-x: 0.85rem; /* rail centre, from the station's left edge */
+    --node-y: 1.3rem; /* node centre, from the station's top edge */
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rail__station {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius);
+  }
+
+  /* Segment from this station's node down to the next one's */
+  .rail__station:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--rail-x) - 1px);
+    top: var(--node-y);
+    bottom: calc(-1 * var(--node-y));
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--dash) 0 5px, transparent 5px 10px);
+    pointer-events: none;
+  }
+
+  .rail__station--built:not(:last-child)::before {
+    background: var(--phase-color);
+  }
+
+  .rail__station--in_progress {
+    background: var(--tint);
+    box-shadow: inset 3px 0 0 var(--phase-color);
+  }
+
+  .rail__row {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 0.6rem;
+    min-height: 48px;
+    padding: 0.6rem 0.6rem 0.6rem 0;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+    list-style: none;
+  }
+
+  .rail__row::-webkit-details-marker {
+    display: none;
+  }
+
+  summary.rail__row,
+  .rail__row--link {
+    cursor: pointer;
+    transition: background-color var(--transition);
+  }
+
+  summary.rail__row:hover,
+  .rail__row--link:hover {
+    background: color-mix(in srgb, var(--color-bg-warm) 70%, transparent);
+  }
+
+  summary.rail__row:focus-visible,
+  .rail__row--link:focus-visible,
+  .rail__post a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .rail__node {
+    justify-self: center;
+    margin-top: 0.15rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--phase-color);
+    background: var(--color-bg);
+    position: relative;
+    z-index: 1;
+  }
+
+  .rail__station--completed .rail__node,
+  .rail__station--in_progress .rail__node,
+  .rail__station--prelude .rail__node {
+    background: var(--phase-color);
+  }
+
+  .rail__station--in_progress .rail__node {
+    box-shadow:
+      0 0 0 3px var(--color-bg),
+      0 0 0 5px color-mix(in srgb, var(--phase-color) 45%, transparent);
+  }
+
+  .rail__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rail__title {
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  .rail__station--in_progress .rail__title {
+    font-weight: 600;
+  }
+
+  .rail__status {
+    font-size: 0.68rem;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .rail__station--in_progress .rail__status {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .rail__station--static .rail__title {
+    color: var(--color-text-muted);
+  }
+
+  .rail__pill {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: var(--color-bg);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .rail__arrow {
+    display: inline-block;
+    transition: transform var(--transition);
+  }
+
+  details[open] > summary .rail__arrow {
+    transform: rotate(90deg);
+  }
+
+  .rail__chevron {
+    align-self: center;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+
+  .rail__posts {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.5rem 0.6rem var(--gutter);
+  }
+
+  .rail__post {
+    position: relative;
+    margin: 0 0 0 0.6rem;
+  }
+
+  /* Short tick tying each post to the rail */
+  .rail__post::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--rail-x) - var(--gutter) - 0.6rem);
+    top: 1.15rem;
+    width: calc(var(--gutter) - var(--rail-x) + 0.35rem);
+    height: 2px;
+    background: var(--phase-color);
+  }
+
+  .rail__post a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .rail__post a:hover {
+    background: color-mix(in srgb, var(--color-bg-warm) 80%, transparent);
+  }
+
+  .rail__post a:hover .rail__post-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .rail__post-date {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .rail__post-title {
+    font-size: 0.85rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Dotted tick (intentional: it's a link to the stage, not a post),
+     centred on the 44px link row */
+  .rail__post--stage::before {
+    top: calc(22px - 1px);
+    background: none;
+    border-top: 2px dotted var(--phase-color);
+    height: 0;
+  }
+
+  .rail__post--stage a {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ── Desktop board ──────────────────────────────────── */
+  .board {
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .phase-tracker {
+      max-width: none;
+    }
+
+    .phase-tracker__status-count,
+    .phase-tracker__status-sep {
+      display: inline;
+    }
+
+    .phase-tracker__summary {
+      margin-bottom: var(--space-lg);
+    }
+
+    .rail {
+      display: none;
+    }
+
+    .board {
+      display: block;
+      --gap: 0.5rem;
+    }
+
+    /* Prelude: a quiet row above the 8 even columns */
+    .board__prelude {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin: 0 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px dashed var(--color-border-strong);
+    }
+
+    .board__prelude-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .board__prelude-posts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .board__grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--gap);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .board__col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+      padding: 0.5rem 0.35rem 0.75rem;
+      border-radius: var(--radius);
+    }
+
+    .board__col--in_progress {
+      background: var(--tint);
+    }
+
+    /* Rail: from this node's centre to the next column's node */
+    .board__col:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: calc(0.5rem + 0.5rem - 1px);
+      left: 50%;
+      width: calc(100% + var(--gap));
+      height: 2px;
+      background: repeating-linear-gradient(to right, var(--dash) 0 6px, transparent 6px 11px);
+      pointer-events: none;
+    }
+
+    .board__col--built:not(:last-child)::before {
+      background: var(--phase-color);
+    }
+
+    .board__head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.35rem;
+    }
+
+    .board__node {
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      border: 2px solid var(--phase-color);
+      background: var(--color-bg);
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .board__node--small {
+      width: 0.7rem;
+      height: 0.7rem;
+      background: var(--phase-color);
+    }
+
+    .board__col--completed .board__node,
+    .board__col--in_progress .board__node {
+      background: var(--phase-color);
+    }
+
+    .board__col--in_progress .board__node {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .board__title {
+      /* Two lines reserved so meta lines and tiles align across columns */
+      min-height: calc(2 * 1.3em);
+      font-size: 0.78rem;
+      line-height: 1.3;
+      font-weight: 600;
+      color: var(--color-text);
+      text-decoration: none;
+      text-wrap: balance;
+    }
+
+    a.board__title:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a.board__title:focus-visible,
+    .tile:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .board__col--in_progress .board__title {
+      color: var(--ink);
+    }
+
+    .board__col--static .board__title {
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+
+    .board__meta {
+      font-size: 0.7rem;
+      line-height: 1.35;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .board__col--in_progress .board__meta strong {
+      color: var(--ink);
+    }
+
+    .board__tiles {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tile {
+      display: block;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid var(--color-border);
+      border-left: 3px solid var(--phase-color);
+      border-radius: var(--radius);
+      background: var(--color-bg);
+      color: var(--color-text);
+      text-decoration: none;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    a.tile:hover {
+      background: var(--color-bg-warm);
+      border-color: var(--color-border-strong);
+      border-left-color: var(--phase-color);
+    }
+
+    a.tile:hover .tile__title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+
+    .tile__date {
+      display: block;
+      font-size: 0.7rem;
+      line-height: 1.4;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .tile__title {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.84rem;
+      line-height: 1.3;
+    }
+
+    .tile--inline {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      max-width: 22rem;
+    }
+
+    .tile--inline .tile__title {
+      -webkit-line-clamp: 1;
+    }
+
+    /* Narrow desktop: tighter padding, one extra title line */
+    @media (max-width: 1099px) {
+      .board {
+        --gap: 0.4rem;
+      }
+
+      .board__col {
+        padding-left: 0.2rem;
+        padding-right: 0.2rem;
+      }
+
+      .tile {
+        padding: 0.35rem 0.35rem 0.35rem 0.4rem;
+      }
+
+      .tile__title {
+        -webkit-line-clamp: 4;
+      }
+
+      .tile--inline .tile__title {
+        -webkit-line-clamp: 1;
+      }
+
+      .board__meta,
+      .tile__date {
+        letter-spacing: 0.03em;
+      }
+    }
+
+    .tile--placeholder {
+      margin: 0;
+      border: 1px dashed var(--color-border-strong);
+      background: none;
+      text-align: center;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--color-text-muted);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--phase-color) 40%, transparent); }
+    50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--phase-color) 0%, transparent); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .board__col--in_progress .board__node {
+      animation: none;
+    }
+
+    .rail__arrow,
+    .tile,
+    summary.rail__row,
+    .rail__row--link {
+      transition: none;
+    }
+  }
+</style>

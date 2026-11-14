@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import MediaHero from '../../components/MediaHero.astro';
 import MediaGallery from '../../components/MediaGallery.astro';
 import { getCollection, render } from 'astro:content';
-import { formatDate, phases } from '../../lib/site';
+import { formatDate } from '../../lib/site';
+import PhaseTag from '../../components/PhaseTag.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('updates');
@@ -18,7 +19,6 @@ export async function getStaticPaths() {
 
 const { entry, next } = Astro.props;
 const { Content } = await render(entry);
-const phaseName = phases.find((p) => p.id === entry.data.phase)?.title;
 const base = import.meta.env.BASE_URL;
 
 // Skip the top hero when the featured image is the same photo already
@@ -38,7 +38,8 @@ const showHero =
       <div class="update-top-nav">
         <p class="section__label">
           <a href={`${base}updates/`}>← All journal entries</a>
-          {phaseName && <> · {phaseName}</>}
+          <span aria-hidden="true"> · </span>
+          <PhaseTag phase={entry.data.phase} link />
         </p>
         {
           next && (

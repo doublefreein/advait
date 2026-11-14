@@ -370,305 +370,6 @@ li { margin-bottom: 0.35em; }
   margin-bottom: var(--space-lg);
 }
 
-/* Phase tracker
-   Mobile/tablet (< 960px): vertical list of linked rows.
-   Desktop (>= 960px): horizontal row of stage dots. */
-.phase-tracker {
-  padding: var(--space-sm) 0 0;
-  max-width: var(--max-width-narrow);
-  margin: 0 auto;
-}
-
-/* Status summary */
-.phase-tracker__summary {
-  max-width: 28rem;
-  margin: 0 auto var(--space-md);
-  text-align: center;
-}
-
-.phase-tracker__status {
-  margin: 0 0 var(--space-xs);
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-  text-wrap: balance;
-}
-
-.phase-tracker__status-count {
-  display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.phase-tracker__status-title {
-  font-weight: 600;
-  color: var(--color-text);
-  white-space: nowrap;
-}
-
-.phase-tracker__status-sep {
-  display: none;
-}
-
-.phase-tracker__bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-border);
-  overflow: hidden;
-}
-
-.phase-tracker__bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent-soft);
-}
-
-/* Stage list — mobile-first vertical layout */
-.phase-tracker__track {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.phase-tracker__step {
-  position: relative;
-  margin: 0;
-}
-
-/* Vertical connector between node centres */
-.phase-tracker__step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: calc(0.75rem + 0.55rem - 1px);
-  top: calc(50% + 0.55rem);
-  bottom: calc(-50% + 0.55rem);
-  width: 2px;
-  background: var(--color-border-strong);
-  pointer-events: none;
-}
-
-.phase-tracker__step--completed:not(:last-child)::after {
-  background: var(--color-accent-soft);
-}
-
-.phase-tracker__link {
-  display: grid;
-  grid-template-columns: 1.1rem minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 48px;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  transition: background-color var(--transition), color var(--transition);
-}
-
-.phase-tracker__link:hover {
-  color: var(--color-text);
-  background: var(--color-bg-warm);
-}
-
-.phase-tracker__link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.phase-tracker__node {
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  border: 2px solid var(--phase-color, var(--color-border-strong));
-  background: var(--color-bg);
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-}
-
-.phase-tracker__step--completed .phase-tracker__node {
-  background: var(--phase-color);
-  border-color: var(--phase-color);
-}
-
-.phase-tracker__step--in_progress .phase-tracker__node {
-  background: var(--phase-color);
-  border-color: var(--phase-color);
-  box-shadow:
-    0 0 0 3px var(--color-bg),
-    0 0 0 5px color-mix(in srgb, var(--phase-color) 45%, transparent);
-}
-
-.phase-tracker__label {
-  font-size: 0.9rem;
-  line-height: 1.35;
-  color: var(--color-text-muted);
-}
-
-.phase-tracker__step--completed .phase-tracker__label {
-  color: var(--color-text-muted);
-}
-
-.phase-tracker__state {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-.phase-tracker__chevron {
-  font-size: 1.25rem;
-  line-height: 1;
-  color: var(--color-text-muted);
-  transition: transform var(--transition);
-}
-
-.phase-tracker__link:hover .phase-tracker__chevron {
-  transform: translateX(2px);
-}
-
-/* Current stage row stands out */
-.phase-tracker__step--in_progress .phase-tracker__link {
-  background: color-mix(in srgb, var(--phase-color) 10%, var(--color-bg));
-  box-shadow: inset 3px 0 0 var(--phase-color);
-}
-
-.phase-tracker__step--in_progress .phase-tracker__link:hover {
-  background: color-mix(in srgb, var(--phase-color) 16%, var(--color-bg));
-}
-
-.phase-tracker__step--in_progress .phase-tracker__label {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.phase-tracker__step--in_progress .phase-tracker__state,
-.phase-tracker__step--in_progress .phase-tracker__chevron {
-  color: color-mix(in srgb, var(--phase-color) 60%, var(--color-text));
-  font-weight: 600;
-}
-
-/* Desktop — horizontal tracker */
-@media (min-width: 960px) {
-  .phase-tracker {
-    max-width: none;
-    padding: var(--space-sm) 0 0;
-  }
-
-  .phase-tracker__status-count {
-    display: inline;
-  }
-
-  .phase-tracker__status-sep {
-    display: inline;
-  }
-
-  .phase-tracker__summary {
-    margin-bottom: var(--space-lg);
-  }
-
-  .phase-tracker__track {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: var(--space-sm) 0 var(--space-xs);
-  }
-
-  .phase-tracker__step {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .phase-tracker__step:not(:last-child)::after {
-    top: calc(0.5rem + 0.55rem - 1px);
-    bottom: auto;
-    left: calc(50% + 0.55rem);
-    width: calc(100% - 1.1rem);
-    height: 2px;
-  }
-
-  .phase-tracker__link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    min-height: 0;
-    padding: 0.5rem 0.25rem;
-    text-align: center;
-  }
-
-  .phase-tracker__step--in_progress .phase-tracker__link {
-    background: none;
-    box-shadow: none;
-  }
-
-  .phase-tracker__link:hover,
-  .phase-tracker__step--in_progress .phase-tracker__link:hover {
-    background: var(--color-bg-warm);
-  }
-
-  .phase-tracker__link:hover .phase-tracker__label {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-
-  .phase-tracker__step--in_progress .phase-tracker__node {
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  .phase-tracker__label {
-    font-size: 0.75rem;
-    margin-top: var(--space-xs);
-    max-width: 8.5rem;
-    text-wrap: balance;
-  }
-
-  .phase-tracker__step--completed .phase-tracker__label {
-    font-weight: 600;
-  }
-
-  .phase-tracker__step--in_progress .phase-tracker__label {
-    color: color-mix(in srgb, var(--phase-color) 60%, var(--color-text));
-  }
-
-  /* Status text stays available to screen readers only */
-  .phase-tracker__state {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .phase-tracker__chevron {
-    display: none;
-  }
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--phase-color) 40%, transparent); }
-  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--phase-color) 0%, transparent); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .phase-tracker__step--in_progress .phase-tracker__node {
-    animation: none;
-  }
-
-  .phase-tracker__link,
-  .phase-tracker__chevron {
-    transition: none;
-  }
-}
-
 /* Journal entry footer nav */
 .journal-nav {
   display: flex;
@@ -992,6 +693,30 @@ li { margin-bottom: 0.35em; }
 
 .update-list__title a:hover {
   color: var(--color-accent);
+}
+
+/* Phase page: journal entries for the stage */
+.page-header .phase-entries-jump {
+  margin: var(--space-sm) 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.phase-entries {
+  scroll-margin-top: var(--space-md);
+}
+
+.phase-entries__count {
+  color: var(--color-text-muted);
+}
+
+.phase-entries__empty {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg-warm);
+  color: var(--color-text-muted);
 }
 
 /* Learn page sections */

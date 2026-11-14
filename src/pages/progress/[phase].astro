@@ -37,6 +37,8 @@ const allUpdates = await getCollection('updates');
 const relatedUpdates = allUpdates
   .filter((u) => u.data.phase === phaseId)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const entryCount = relatedUpdates.length;
+const entryCountLabel = `${entryCount} journal ${entryCount === 1 ? 'entry' : 'entries'}`;
 ---
 
 <BaseLayout
@@ -53,6 +55,13 @@ const relatedUpdates = allUpdates
         <StatusBadge status={phaseMeta.status} />
       </div>
       <p>{phaseMeta.summary}</p>
+      {
+        entryCount > 0 && (
+          <p class="phase-entries-jump">
+            <a href="#related-updates">{entryCountLabel} for this stage ↓</a>
+          </p>
+        )
+      }
     </header>
 
     {
@@ -114,10 +123,13 @@ const relatedUpdates = allUpdates
       )
     }
 
-    {
-      relatedUpdates.length > 0 && (
-        <section class="section" id="related-updates">
-          <h2>Related Updates</h2>
+    <section class="section phase-entries" id="related-updates" aria-labelledby="related-updates-heading">
+      <h2 id="related-updates-heading">
+        Journal entries for this stage
+        {entryCount > 0 && <span class="phase-entries__count">({entryCount})</span>}
+      </h2>
+      {
+        entryCount > 0 ? (
           <ul class="update-list">
             {
               relatedUpdates.map((entry) => (
@@ -139,8 +151,13 @@ const relatedUpdates = allUpdates
               ))
             }
           </ul>
-        </section>
-      )
-    }
+        ) : (
+          <p class="phase-entries__empty">
+            No journal entries yet for this stage. New posts will appear here as work
+            begins — meanwhile, browse the <a href={`${import.meta.env.BASE_URL}updates/`}>full journal</a>.
+          </p>
+        )
+      }
+    </section>
   </div>
 </BaseLayout>
