@@ -7,24 +7,102 @@ interface Props {
 }
 
 const { phases } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const total = phases.length;
+const completedCount = phases.filter((p) => p.status === 'completed').length;
+const inProgressCount = phases.filter((p) => p.status === 'in_progress').length;
+
+// Current stage: first in-progress phase; otherwise the last completed one.
+const currentIndex = (() => {
+  const active = phases.findIndex((p) => p.status === 'in_progress');
+  if (active !== -1) return active;
+  for (let i = phases.length - 1; i >= 0; i--) {
+    if (phases[i].status === 'completed') return i;
+  }
+  return -1;
+})();
+const current = currentIndex >= 0 ? phases[currentIndex] : undefined;
+const allDone = total > 0 && completedCount === total;
+const firstUpcomingId = phases.find((p) => p.status === 'upcoming')?.id;
+
+// In-progress stages count as half a stage.
+const percent =
+  total > 0 ? Math.round(((completedCount + inProgressCount * 0.5) / total) * 100) : 0;
+
+const valueText = allDone
+  ? `All ${total} stages complete`
+  : `${completedCount} of ${total} stages complete${
+      inProgressCount ? `, ${inProgressCount} in progress` : ''
+    }`;
+
+function stateText(phase: Phase): string {
+  if (phase.status === 'completed') return 'Done';
+  if (phase.status === 'in_progress') return 'Now';
+  return phase.id === firstUpcomingId ? 'Next' : 'Upcoming';
+}
 ---
 
-<div class="phase-tracker" role="list" aria-label="Construction progress">
-  <div class="phase-tracker__track">
+<div class="phase-tracker">
+  <div class="phase-tracker__summary">
+    <p class="phase-tracker__status">
+      {
+        allDone ? (
+          <span class="phase-tracker__status-title">All stages complete</span>
+        ) : current ? (
+          <>
+            <span class="phase-tracker__status-count">
+              Stage {currentIndex + 1} of {total}
+            </span>
+            <span class="phase-tracker__status-sep" aria-hidden="true"> · </span>
+            <span class="phase-tracker__status-title">{current.title}</span>
+            {current.status === 'in_progress' ? ' — in progress' : ' — complete'}
+          </>
+        ) : (
+          <span class="phase-tracker__status-title">Construction not yet started</span>
+        )
+      }
+    </p>
+    <div
+      class="phase-tracker__bar"
+      role="progressbar"
+      aria-label="Overall construction progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={percent}
+      aria-valuetext={`${percent}% — ${valueText}`}
+    >
+      <span class="phase-tracker__bar-fill" style={`width: ${percent}%`} />
+    </div>
+  </div>
+
+  <ol class="phase-tracker__track" aria-label="Construction stages">
     {
       phases.map((phase) => (
-        <div
+        <li
           class:list={[
             'phase-tracker__step',
             `phase-tracker__step--${phase.status}`,
           ]}
           style={`--phase-color: ${phaseColor(phase.id)}`}
-          role="listitem"
         >
-          <span class="phase-tracker__node" aria-hidden="true" />
-          <span class="phase-tracker__label">{phase.title}</span>
-        </div>
+          <a
+            class="phase-tracker__link"
+            href={`${base}progress/${phase.id}/`}
+            aria-current={phase.status === 'in_progress' ? 'step' : undefined}
+          >
+            <span class="phase-tracker__node" aria-hidden="true" />
+            <span class="phase-tracker__label">{phase.title}</span>
+            <span class="phase-tracker__state">
+              <span class="sr-only">— </span>
+              {stateText(phase)}
+            </span>
+            <span class="phase-tracker__chevron" aria-hidden="true">
+              ›
+            </span>
+          </a>
+        </li>
       ))
     }
-  </div>
+  </ol>
 </div>

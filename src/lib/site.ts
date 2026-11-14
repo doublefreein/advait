@@ -75,6 +75,9 @@ export const site = {
   tagline: 'Building in Harmony with Mother Earth',
   location: 'Gorhe Khurd, Pune, Maharashtra, India',
   timeline: '2025 – 2026',
+  // Compact variants for narrow (mobile) home hero.
+  locationShort: 'Gorhe Khurd, Pune',
+  timelineShort: '2025–26',
   description:
     'An earth-conscious home under construction in Gorhe Khurd, Pune — documenting traditional mud, soil & lime building methods openly.',
   url: 'https://doublefree.in',

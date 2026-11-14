@@ -37,7 +37,7 @@ const showHero =
     <header class="page-header">
       <div class="update-top-nav">
         <p class="section__label">
-          <a href={`${base}#journal`}>← Back to timeline</a>
+          <a href={`${base}updates/`}>← All journal entries</a>
           {phaseName && <> · {phaseName}</>}
         </p>
         {
@@ -82,7 +82,7 @@ const showHero =
     }
 
     <nav class="journal-nav" aria-label="Journal navigation">
-      <a href={`${base}#journal`} class="journal-nav__link">← Back to timeline</a>
+      <a href={`${base}`} class="journal-nav__link">← Back to home</a>
       <a href={`${base}updates/`} class="journal-nav__link journal-nav__link--secondary">
         All journal entries
       </a>

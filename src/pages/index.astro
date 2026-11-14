@@ -1,40 +1,52 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PhaseTracker from '../components/PhaseTracker.astro';
-import JournalTimeline from '../components/JournalTimeline.astro';
+import LatestUpdates from '../components/LatestUpdates.astro';
 import MediaHero from '../components/MediaHero.astro';
 import { getCollection } from 'astro:content';
 import { phases, site } from '../lib/site';
 import { getPageMedia } from '../lib/page-media';
+import { isYouTube } from '../lib/media';
 
 const allUpdates = await getCollection('updates');
 const homeMedia = getPageMedia('home');
+const hasHeroMedia = Boolean(homeMedia.hero_image || homeMedia.hero_video);
+// MediaHero shows a YouTube embed when given one, else falls back to the
+// image. Only the image case gets the mobile title-over-photo treatment.
+const heroIsImage = Boolean(
+  homeMedia.hero_image && !(homeMedia.hero_video && isYouTube(homeMedia.hero_video)),
+);
 ---
 
 <BaseLayout title={site.name} description={site.description}>
-  {
-    (homeMedia.hero_image || homeMedia.hero_video) && (
-      <MediaHero
-        image={homeMedia.hero_image ?? undefined}
-        video={homeMedia.hero_video ?? undefined}
-        alt={site.name}
-        caption={homeMedia.hero_caption ?? undefined}
-      />
-    )
-  }
-  <section class="hero">
-    <div class="container">
-      <h1>{site.name}</h1>
-      <p class="hero__tagline">{site.tagline}</p>
-      <p class="hero__meta">{site.location} · {site.timeline}</p>
-    </div>
-  </section>
+  <div class:list={['home-hero', { 'home-hero--overlay': heroIsImage }]}>
+    {
+      hasHeroMedia && (
+        <MediaHero
+          image={homeMedia.hero_image ?? undefined}
+          video={homeMedia.hero_video ?? undefined}
+          alt={site.name}
+          caption={homeMedia.hero_caption ?? undefined}
+        />
+      )
+    }
+    <section class="hero hero--home">
+      <div class="container">
+        <h1>{site.name}</h1>
+        <p class="hero__tagline">{site.tagline}</p>
+        <p class="hero__meta">
+          <span class="hero__meta-long">{site.location} · {site.timeline}</span>
+          <span class="hero__meta-short">{site.locationShort} · {site.timelineShort}</span>
+        </p>
+      </div>
+    </section>
+  </div>
 
-  <section class="section">
+  <section id="progress" class="section section--home-progress">
     <div class="container">
       <p class="section__label text-center">Construction Progress</p>
       <PhaseTracker phases={phases} />
-      <JournalTimeline updates={allUpdates} />
+      <LatestUpdates updates={allUpdates} />
     </div>
   </section>
 </BaseLayout>
