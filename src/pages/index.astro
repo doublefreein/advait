@@ -1,52 +1,455 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhaseTracker from '../components/PhaseTracker.astro';
-import LatestUpdates from '../components/LatestUpdates.astro';
-import MediaHero from '../components/MediaHero.astro';
 import { getCollection } from 'astro:content';
-import { phases, site } from '../lib/site';
+import { phaseColor, phases, site } from '../lib/site';
+import { getUpdateThumbnail, mediaUrl } from '../lib/media';
 import { getPageMedia } from '../lib/page-media';
-import { isYouTube } from '../lib/media';
 
-const allUpdates = await getCollection('updates');
-const homeMedia = getPageMedia('home');
-const hasHeroMedia = Boolean(homeMedia.hero_image || homeMedia.hero_video);
-// MediaHero shows a YouTube embed when given one, else falls back to the
-// image. Only the image case gets the mobile title-over-photo treatment.
-const heroIsImage = Boolean(
-  homeMedia.hero_image && !(homeMedia.hero_video && isYouTube(homeMedia.hero_video)),
+const base = import.meta.env.BASE_URL;
+const fmtLong = (d: Date) =>
+  d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtMonth = (d: Date) => d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+const updates = (await getCollection('updates')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+
+const toEntry = (u: (typeof updates)[number]) => ({
+  href: `${base}updates/${u.id}/`,
+  title: u.data.title,
+  summary: u.data.summary,
+  date: fmtLong(u.data.date),
+  iso: u.data.date.toISOString().slice(0, 10),
+  stage: phases.find((p) => p.id === u.data.phase)?.title ?? 'Before construction',
+  image: getUpdateThumbnail({
+    featured_image: u.data.featured_image,
+    featured_video: u.data.featured_video,
+    gallery: u.data.gallery,
+    body: u.body,
+  }),
+});
+
+const [latest] = updates.map(toEntry);
+
+// Oldest first: the journey is read from the beginning.
+const journal = [...updates].reverse().map((u, i, all) => {
+  const e = toEntry(u);
+  const stageIdx = phases.findIndex((p) => p.id === u.data.phase);
+  const year = u.data.date.getFullYear();
+  return {
+    ...e,
+    stageIdx,
+    color: stageIdx >= 0 ? phaseColor(u.data.phase) : '#8a8070',
+    year,
+    newYear: i === 0 || all[i - 1].data.date.getFullYear() !== year,
+  };
+});
+
+// Cover photo comes from data/page-media.json (usually the newest post's photo).
+const homeMedia = getPageMedia('home');
+const coverImage = homeMedia.hero_image ?? latest.image ?? '/images/phases/plinth/plinth.jpeg';
+const coverAlt = homeMedia.hero_caption ?? site.name;
+
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const stages = phases.map((p, i) => {
+  const posts = updates.filter((u) => u.data.phase === p.id);
+  const first = posts.at(-1)?.data.date;
+  const note =
+    p.status === 'completed'
+      ? first
+        ? fmtMonth(first)
+        : 'Complete'
+      : p.status === 'in_progress'
+        ? 'Under way'
+        : 'To come';
+  return {
+    numeral: roman[i],
+    title: p.title.split(/\s[(/]/)[0],
+    status: p.status,
+    note,
+    href: `${base}progress/${p.id}/`,
+    firstEntry: journal.findIndex((e) => e.stageIdx === i),
+    color: phaseColor(p.id),
+  };
+});
+const current = phases.find((p) => p.status === 'in_progress');
+const currentIndex = current ? phases.indexOf(current) + 1 : 0;
+
 ---
 
-<BaseLayout title={site.name} description={site.description}>
-  <div class:list={['home-hero', { 'home-hero--overlay': heroIsImage }]}>
-    {
-      hasHeroMedia && (
-        <MediaHero
-          image={homeMedia.hero_image ?? undefined}
-          video={homeMedia.hero_video ?? undefined}
-          alt={site.name}
-          caption={homeMedia.hero_caption ?? undefined}
-        />
-      )
-    }
-    <section class="hero hero--home">
-      <div class="container">
-        <h1>{site.name}</h1>
-        <p class="hero__tagline">{site.tagline}</p>
-        <p class="hero__meta">
-          <span class="hero__meta-long">{site.location} · {site.timeline}</span>
-          <span class="hero__meta-short">{site.locationShort} · {site.timelineShort}</span>
-        </p>
-      </div>
-    </section>
-  </div>
+<BaseLayout title={site.name} description={site.description} ogImage={coverImage} overlayHeader bodyClass="page-home">
+  <div class="home">
+      <!-- 1. Cover: one photograph, one line of type -->
+      <section class="cover">
+        <img class="cover__backdrop" src={mediaUrl(coverImage)} alt="" aria-hidden="true" />
+        <div class="cover__frame">
+          <img
+            class="cover__img"
+            src={mediaUrl(coverImage)}
+            alt={coverAlt}
+            width="1600"
+            height="1200"
+            fetchpriority="high"
+          />
+          <div class="cover__veil"></div>
+          <div class="cover__caption">
+            <div class="cover__text">
+              <p class="cover__place">{site.locationShort}</p>
+              <h1>{site.name}</h1>
+              <p class="cover__tagline">{site.tagline}</p>
+            </div>
+            <p class="cover__status">
+              Now building <em>{current?.title.split(' /')[0].toLowerCase()}</em>
+              <span aria-hidden="true">·</span> Stage {currentIndex} of {phases.length}
+              <span aria-hidden="true">·</span> Last entry {latest.date}
+            </p>
+          </div>
+        </div>
+      </section>
 
-  <section id="progress" class="section section--home-progress">
-    <div class="container">
-      <p class="section__label text-center">Construction Progress</p>
-      <PhaseTracker phases={phases} />
-      <LatestUpdates updates={allUpdates} />
-    </div>
-  </section>
+      <!-- 2. Intro: a few sentences, set like a book -->
+      <section class="intro">
+        <p class="intro__lede">
+          An earth-conscious home, rising slowly out of the soil of Pune's hills. We are building
+          with stone, earth and lime instead of cement, and writing down every step openly so
+          that others can build this way too.
+        </p>
+        <a class="link" href={`${base}about/`}>Our intent</a>
+      </section>
+
+      <!-- 3. The journey: stage track + every journal entry as a dot, oldest first -->
+      <section class="journey" id="journey" aria-labelledby="journey-h">
+        <div class="section-head">
+          <h2 id="journey-h">The journey so far</h2>
+          <p>Eight stages and {journal.length} journal entries, from the first conversations in 2023 to today.</p>
+        </div>
+
+        <div class="track" style={`--done: ${(currentIndex - 1) / (stages.length - 1)}`}>
+          <ol class="track__stops">
+            {
+              stages.map((s, i) => (
+                <li class:list={['stop', `stop--${s.status}`]} data-stage={i} style={`--c: ${s.color}`}>
+                  <button type="button" data-goto={s.firstEntry} disabled={s.firstEntry < 0} aria-label={`${s.title}: ${s.note}`}>
+                    <span class="stop__dot" aria-hidden="true" />
+                    <span class="stop__num">{s.numeral}</span>
+                    <span class="stop__label">{s.title}</span>
+                  </button>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="track__caption">
+            Stage {stages[currentIndex - 1]?.numeral} · <em style={`color: color-mix(in srgb, ${stages[currentIndex - 1]?.color} 72%, #221c14)`}>{stages[currentIndex - 1]?.title}</em> — under way
+          </p>
+        </div>
+
+        <div class="journal" data-count={journal.length}>
+          <div class="journal__scroll">
+            <ol class="journal__rail" aria-label="Journal entries, oldest first">
+              {
+                journal.map((e, i) => (
+                  <li>
+                    {e.newYear && <span class="journal__year">{e.year}</span>}
+                    <button type="button" class="journal__dot" style={`--c: ${e.color}`} data-index={i} aria-label={`${e.title}, ${e.date}`} aria-current={i === 0 ? 'true' : undefined} title={`${e.date} — ${e.title}`} />
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <div class="carousel" aria-roledescription="carousel" aria-label="Journal entries">
+            <div class="slides" tabindex="0">
+              {
+                journal.map((e, i) => (
+                  <article class="slide" aria-roledescription="slide" aria-label={`${i + 1} of ${journal.length}`} style={`--c: ${e.color}`}>
+                    <a class="slide__media" href={e.href} tabindex="-1" aria-hidden="true">
+                      {e.image && <img src={e.image} alt="" loading={i < 2 ? 'eager' : 'lazy'} draggable="false" />}
+                    </a>
+                    <div class="slide__body">
+                      <p class="kicker">Entry {i + 1} of {journal.length} · <span class="slide__stage">{e.stage}</span></p>
+                      <h3><a href={e.href}>{e.title}</a></h3>
+                      <p class="meta">{e.date}</p>
+                      <p class="slide__summary">{e.summary}</p>
+                      <a class="link" href={e.href}>Read the entry</a>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+            <div class="carousel__nav">
+              <button type="button" data-step="-1" aria-label="Earlier entry">←</button>
+              <span class="carousel__progress" aria-hidden="true"><span></span></span>
+              <button type="button" data-step="1" aria-label="Later entry">→</button>
+              <button type="button" class="carousel__latest" data-goto={journal.length - 1}>Latest entry</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="journey__all"><a class="link" href={`${base}updates/`}>The full journal</a></p>
+
+        <script is:inline define:vars={{ count: journal.length, stageOf: journal.map((e) => e.stageIdx) }}>
+          (() => {
+            const root = document.getElementById('journey');
+            if (!root) return;
+            const dots = [...root.querySelectorAll('.journal__dot')];
+            const stops = [...root.querySelectorAll('.stop')];
+            const scroller = root.querySelector('.journal__scroll');
+            const slides = root.querySelector('.slides');
+            const bar = root.querySelector('.carousel__progress > span');
+            const INTERVAL = 6000, RESUME_AFTER = 12000, TICK = 100;
+            let active = 0, elapsed = 0, hovering = false, pausedUntil = 0, scrollT = null;
+
+            function mark(i) {
+              active = i;
+              dots.forEach((d, j) => d.toggleAttribute('aria-current', j === i));
+              stops.forEach((s, j) => s.classList.toggle('is-viewing', j === stageOf[i]));
+              const sr = scroller.getBoundingClientRect(), dr = dots[i].getBoundingClientRect();
+              scroller.scrollTo({ left: scroller.scrollLeft + dr.left - sr.left - sr.width / 2, behavior: 'smooth' });
+              elapsed = 0;
+            }
+            function go(i, user) {
+              i = (i + count) % count;
+              if (user) pausedUntil = Date.now() + RESUME_AFTER;
+              mark(i);
+              slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' });
+            }
+
+            // Swipe / trackpad: sync dots when the slides settle.
+            slides.addEventListener('scroll', () => {
+              clearTimeout(scrollT);
+              scrollT = setTimeout(() => {
+                const i = Math.round(slides.scrollLeft / slides.clientWidth);
+                if (i !== active) { pausedUntil = Date.now() + RESUME_AFTER; mark(i); }
+              }, 120);
+            }, { passive: true });
+
+            dots.forEach((d, i) => d.addEventListener('click', () => go(i, true)));
+            root.querySelectorAll('[data-goto]').forEach((b) =>
+              b.addEventListener('click', () => { const i = Number(b.dataset.goto); if (i >= 0) go(i, true); }),
+            );
+            root.querySelectorAll('[data-step]').forEach((b) =>
+              b.addEventListener('click', () => go(active + Number(b.dataset.step), true)),
+            );
+            slides.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1, true); }
+              if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1, true); }
+            });
+            const carousel = root.querySelector('.carousel');
+            carousel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+            carousel.addEventListener('pointerleave', () => { hovering = false; });
+            carousel.addEventListener('touchstart', () => { pausedUntil = Date.now() + RESUME_AFTER; }, { passive: true });
+            addEventListener('resize', () => slides.scrollTo({ left: active * slides.clientWidth }));
+
+            mark(0);
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) { bar.parentElement.hidden = true; return; }
+            // Auto-advance like a slideshow; pauses while hovered and for a while after any interaction.
+            setInterval(() => {
+              const paused = hovering || Date.now() < pausedUntil || document.hidden;
+              root.classList.toggle('is-paused', paused);
+              if (paused) return;
+              elapsed += TICK;
+              bar.style.transform = `scaleX(${Math.min(1, elapsed / INTERVAL)})`;
+              if (elapsed >= INTERVAL) go(active + 1);
+            }, TICK);
+          })();
+        </script>
+      </section>
+
+      <!-- 5. Materials, as a quiet triptych -->
+      <section class="materials" aria-labelledby="materials-h">
+        <h2 id="materials-h" class="visually-hidden">Materials</h2>
+        <div class="materials__grid">
+          <figure>
+            <img src={mediaUrl('/images/phases/plinth/Kaliche.jpeg')} alt="" loading="lazy" />
+            <figcaption><strong>Stone</strong> Hand-laid masonry for the foundation and plinth.</figcaption>
+          </figure>
+          <figure>
+            <img src={mediaUrl('/images/phases/walls/brick.jpeg')} alt="" loading="lazy" style="object-position: 50% 85%" />
+            <figcaption><strong>Earth</strong> Compressed earth blocks, pressed on site.</figcaption>
+          </figure>
+          <figure>
+            <img src={mediaUrl('/images/phases/foundation/rockSolid.jpeg')} alt="" loading="lazy" />
+            <figcaption><strong>Lime</strong> A lime, surkhi and soil mortar in place of cement.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 7. Closing image + follow -->
+      <section class="closing">
+        <img src={mediaUrl('/images/about/SunsetAtSahyadri.jpeg')} alt="" loading="lazy" />
+        <div class="closing__veil"></div>
+        <div class="closing__text">
+          <p class="closing__quote">Follow the build as it rises.</p>
+          <a class="button" href={`${base}rss.xml`}>Subscribe to the journal</a>
+        </div>
+      </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .home :where(h1, h2, h3) { font-family: var(--serif); font-weight: 300; margin: 0; line-height: 1.1; color: inherit; }
+  .home {
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 300;
+    line-height: 1.7;
+    --paper: #f6f2ea;
+    --paper-deep: #ece5d8;
+    --ink: #221c14;
+    --ink-soft: #5e5446;
+    --ink-faint: #7f7361;
+    --rule: #d9cfbf;
+    --clay: #9c4f2e;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Source Sans 3', system-ui, sans-serif;
+    --gutter: clamp(1.25rem, 5vw, 4rem);
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* The whole 4:3 photo is always shown; a blurred copy fills any spare width. */
+  .cover { position: relative; background: #1b1611; color: #fff; overflow: hidden; }
+  .cover__backdrop { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.42) saturate(.9); }
+  .cover__frame { position: relative; margin: 0 auto; width: min(100%, calc(min(90svh, 860px) * 4 / 3)); aspect-ratio: 4 / 3; box-shadow: 0 0 80px rgba(0,0,0,.35); }
+  .cover__img { width: 100%; height: 100%; object-fit: cover; }
+  .cover__veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,15,10,.55) 0%, rgba(20,15,10,0) 18%, rgba(20,15,10,0) 42%, rgba(20,15,10,.85) 100%); }
+  .cover__caption { position: absolute; inset: auto 0 0; padding: 0 clamp(1.5rem, 4vw, 3.5rem); }
+  .cover h1, .cover__tagline, .cover__place { text-shadow: 0 1px 24px rgba(0,0,0,.35); }
+  .cover__place { font-family: var(--serif); font-style: italic; font-size: 1.15rem; margin: 0 0 .4rem; opacity: .9; }
+  .cover h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); letter-spacing: -0.015em; }
+  .cover__tagline { font-family: var(--serif); font-style: italic; font-size: clamp(1.15rem, 2.2vw, 1.6rem); margin: .6rem 0 0; opacity: .92; }
+  .cover__status { margin: clamp(1.5rem, 4vh, 2.5rem) 0 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.35); font-size: .9rem; opacity: .9; }
+  .cover__status em { font-family: var(--serif); font-size: 1.1em; }
+  .cover__status span { margin: 0 .5em; }
+
+  /* Shared bits */
+  .link {
+    display: inline-block; font-size: .95rem; text-decoration: none; color: var(--clay);
+    border-bottom: 1px solid currentColor; padding-bottom: 2px;
+  }
+  .link::after { content: ' →'; }
+  .link:hover { color: var(--ink); }
+  .kicker { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--clay); margin: 0 0 .75rem; }
+  .meta { font-size: .85rem; color: var(--ink-faint); margin: .9rem 0 0; }
+  .section-head { max-width: 72rem; margin: 0 auto 2.5rem; padding: 0 var(--gutter); }
+  .section-head h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .section-head p { margin: .5rem 0 0; color: var(--ink-soft); font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+
+  /* Intro */
+  .intro { max-width: 44rem; margin: 0 auto; padding: clamp(4rem, 12vw, 8rem) var(--gutter); text-align: center; }
+  .intro__lede { font-family: var(--serif); font-size: clamp(1.45rem, 3vw, 2.05rem); line-height: 1.45; margin: 0 0 2rem; }
+
+  /* Journey */
+  .journey { background: var(--paper-deep); padding: clamp(4rem, 10vw, 7rem) 0; }
+  .journey .section-head { text-align: center; }
+
+  .track { max-width: 72rem; margin: 0 auto clamp(3rem, 7vw, 4.5rem); padding: 0 var(--gutter); }
+  .track__stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); position: relative; }
+  .track__stops::before, .track__stops::after {
+    content: ''; position: absolute; top: 9px; left: 6.25%; height: 1px;
+  }
+  .track__stops::before { right: 6.25%; background-image: linear-gradient(90deg, var(--ink-faint) 50%, transparent 50%); background-size: 6px 1px; opacity: .6; }
+  .track__stops::after { width: calc(87.5% * var(--done)); background: var(--ink); }
+  .stop button {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem;
+    position: relative; z-index: 1;
+  }
+  .stop button:disabled { cursor: default; }
+  .stop button:focus-visible .stop__dot { outline: 2px solid var(--clay); outline-offset: 3px; }
+  .stop__dot { width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--ink-faint); background: var(--paper-deep); display: grid; place-items: center; transition: transform .25s; }
+  .stop__dot::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .stop__dot { border-color: var(--c); }
+  .stop--completed .stop__dot { background: var(--c); }
+  .stop--completed .stop__dot::after { background: var(--paper-deep); width: 5px; height: 5px; }
+  .stop--in_progress .stop__dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 20%, transparent); }
+  .stop--in_progress .stop__dot::after { background: var(--c); animation: breathe 2.6s ease-in-out infinite; }
+  .stop--upcoming .stop__dot { border-width: 1.5px; opacity: .75; }
+  @keyframes breathe { 50% { transform: scale(.55); opacity: .6; } }
+  .stop__num { font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--ink-faint); margin-top: .35rem; }
+  .stop__label { font-family: var(--serif); font-size: 1.08rem; line-height: 1.2; padding: 0 .3rem; }
+  .stop--upcoming .stop__label { color: var(--ink-faint); }
+  .stop--in_progress .stop__num, .stop--in_progress .stop__label, .stop--completed .stop__num { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+  .stop.is-viewing .stop__dot { transform: scale(1.25); }
+  .stop.is-viewing .stop__label { text-decoration-color: var(--c); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .stop button:not(:disabled):hover .stop__label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .track__caption { display: none; text-align: center; margin: 1.5rem 0 0; color: var(--ink-soft); font-size: .95rem; }
+  .track__caption em { font-family: var(--serif); font-size: 1.15em; color: var(--clay); }
+
+  .journal { max-width: 76rem; margin: 0 auto; }
+  .journal__scroll { overflow-x: auto; scrollbar-width: none; padding: 2.2rem var(--gutter) 1.25rem; mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent); }
+  .journal__scroll::-webkit-scrollbar { display: none; }
+  .journal__rail { list-style: none; margin: 0 auto; padding: 0 1rem; display: flex; justify-content: center; gap: clamp(1.6rem, 4vw, 3.25rem); width: max-content; min-width: 100%; position: relative; }
+  .journal__rail::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--rule); }
+  .journal__rail li { position: relative; }
+  .journal__year { position: absolute; bottom: calc(100% + .6rem); left: 50%; transform: translateX(-50%); font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+  .journal__dot {
+    all: unset; position: relative; display: block; width: 13px; height: 13px; border-radius: 50%; cursor: pointer;
+    background: var(--c); border: 2px solid var(--paper-deep); box-shadow: 0 0 0 1px var(--c); transition: transform .25s, box-shadow .25s;
+  }
+  .journal__dot::before { content: ''; position: absolute; inset: -12px; } /* bigger tap target */
+  .journal__dot:hover { transform: scale(1.3); }
+  .journal__dot:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+  .journal__dot[aria-current] { transform: scale(1.5); box-shadow: 0 0 0 1px var(--c), 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); }
+
+  .carousel { padding: 1.5rem 0 0; }
+  .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; gap: clamp(1.5rem, 4vw, 4rem); grid-template-columns: 1fr; align-content: start; padding: 0 var(--gutter); }
+  .slide__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--rule); user-select: none; }
+  .slide__stage { color: color-mix(in srgb, var(--c) 78%, var(--ink)); }
+  .slide h3 { font-family: var(--serif); font-weight: 300; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.12; margin: 0; }
+  .slide h3 a { color: inherit; text-decoration: none; }
+  .slide h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .slide__summary { color: var(--ink-soft); margin: 1.1rem 0 1.5rem; }
+  .carousel__nav { display: flex; align-items: center; gap: 1.25rem; margin: 2rem var(--gutter) 0; }
+  .carousel__nav button { all: unset; cursor: pointer; color: var(--ink-soft); font-size: 1.1rem; line-height: 1; padding: .55rem .8rem; border: 1px solid var(--rule); border-radius: 999px; transition: border-color .2s, color .2s; }
+  .carousel__nav button:hover, .carousel__nav button:focus-visible { color: var(--clay); border-color: var(--clay); }
+  .carousel__nav .carousel__latest { border: 0; padding: 0; font-family: var(--serif); font-style: italic; font-size: 1.05rem; }
+  .carousel__progress { flex: 1; height: 1px; background: var(--rule); overflow: hidden; }
+  .carousel__progress > span { display: block; height: 100%; background: var(--ink-soft); transform: scaleX(0); transform-origin: left; transition: transform .1s linear; }
+  .is-paused .carousel__progress > span { background: var(--ink-faint); }
+  .journey__all { text-align: center; margin: clamp(2.5rem, 6vw, 4rem) 0 0; }
+  @media (min-width: 860px) {
+    .slide { grid-template-columns: 7fr 5fr; align-items: center; align-content: center; }
+    .carousel__nav { max-width: calc(76rem - 2 * var(--gutter)); margin-left: auto; margin-right: auto; padding: 0 var(--gutter); box-sizing: content-box; }
+  }
+  @media (max-width: 760px) {
+    .stop__label { display: none; }
+    .track__caption { display: block; }
+  }
+
+  /* Materials */
+  .materials { padding: clamp(4rem, 10vw, 7rem) var(--gutter); }
+  .materials__grid { max-width: 76rem; margin: 0 auto; display: grid; gap: 2rem; grid-template-columns: 1fr; }
+  .materials figure { margin: 0; }
+  .materials img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .materials figcaption { margin-top: 1rem; color: var(--ink-soft); font-size: .95rem; }
+  .materials strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--ink); }
+  @media (min-width: 700px) { .materials__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* Closing */
+  .closing { position: relative; min-height: min(70svh, 600px); display: grid; place-items: center; color: #fff; text-align: center; overflow: hidden; }
+  .closing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .closing__veil { position: absolute; inset: 0; background: rgba(20, 15, 10, .45); }
+  .closing__text { position: relative; padding: 0 var(--gutter); }
+  .closing__quote { font-family: var(--serif); font-style: italic; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.15; margin: 0 0 2rem; }
+  .button { color: #fff; display: inline-block; padding: .85rem 1.8rem; border: 1px solid rgba(255,255,255,.8); text-decoration: none; font-size: .95rem; transition: background .2s, color .2s; }
+  .button:hover { background: #fff; color: var(--ink); }
+
+
+  /* Phones: header sits above the photo, title sits below it, so nothing covers the picture. */
+  @media (max-width: 760px) {
+    .cover__backdrop { display: none; }
+    .cover__frame { box-shadow: none; }
+    .cover__veil { background: linear-gradient(180deg, rgba(20,15,10,0) 70%, rgba(20,15,10,.5) 100%); }
+    .cover__caption { position: static; padding: 1.6rem var(--gutter) .4rem; }
+    .cover h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  }
+  @media (max-width: 640px) {
+    .cover__status span:last-of-type { display: block; height: 0; overflow: hidden; }
+    .materials { padding-left: 0; padding-right: 0; }
+    .materials__grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter); gap: 1rem; scrollbar-width: none; }
+    .materials figure { scroll-snap-align: center; }
+  }
+</style>

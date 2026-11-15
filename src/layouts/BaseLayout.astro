@@ -9,9 +9,12 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  /** Transparent header laid over a full-bleed cover photo (homepage) */
+  overlayHeader?: boolean;
+  bodyClass?: string;
 }
 
-const { title, description = site.description, ogImage } = Astro.props;
+const { title, description = site.description, ogImage, overlayHeader = false, bodyClass } = Astro.props;
 const pageTitle = title === site.name ? title : `${title} · ${site.name}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -38,15 +41,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
 
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} — Updates`} href={`${import.meta.env.BASE_URL}rss.xml`} />
   </head>
-  <body>
-    <Header />
+  <body class={bodyClass}>
+    <Header overlay={overlayHeader} />
     <main id="main-content">
       <slot />
     </main>

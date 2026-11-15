@@ -187,6 +187,31 @@ li { margin-bottom: 0.35em; }
   .site-header__inner { position: relative; flex-wrap: wrap; }
 }
 
+/* Overlay header — sits on the homepage cover photo */
+.site-header--overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom: 0;
+}
+.site-header--overlay .site-header__inner { max-width: none; padding: 1.3rem clamp(1.25rem, 5vw, 4rem); }
+.site-header--overlay .site-logo { color: #fff; font-weight: 400; font-size: 1.25rem; letter-spacing: 0; }
+.site-header--overlay .site-nav { gap: 0.25rem clamp(1rem, 2.5vw, 2.25rem); }
+.site-header--overlay .site-nav a { color: rgba(255, 255, 255, 0.85); text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+.site-header--overlay .site-nav a:hover,
+.site-header--overlay .site-nav a[aria-current="page"] { color: #fff; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.site-header--overlay .site-logo:hover { color: #fff; }
+.site-header--overlay .nav-toggle { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+@media (max-width: 760px) {
+  /* Phones: header sits on a dark band above the photo rather than over it */
+  .site-header--overlay { position: relative; background: #1b1611; }
+}
+@media (max-width: 640px) {
+  .site-header--overlay .site-nav { background: #1b1611; border-bottom: 0; }
+}
+.page-home .site-footer { margin-top: 0; }
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--color-border);
