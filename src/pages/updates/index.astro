@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { formatDate, phaseColor, phases } from '../../lib/site';
+import { formatDate, phases } from '../../lib/site';
 import PhaseTag from '../../components/PhaseTag.astro';
+import { getUpdateThumbnail } from '../../lib/media';
 
 const allUpdates = await getCollection('updates');
 const sorted = allUpdates.sort(
@@ -26,71 +27,76 @@ const base = import.meta.env.BASE_URL;
 >
   <div class="container">
     <header class="page-header">
-      <h1>Construction Journal</h1>
+      <p class="section__label">The journal</p>
+      <h1>Notes from the build</h1>
       <p>
-        Periodic updates from the build site — progress notes, photos, and lessons learned.
+        {sorted.length} entries so far, newest first: what was done on site, how, and what we learned.
       </p>
       {
         filterPhase && (
-          <p>
-            Filtered by phase: <strong>{phaseTitle}</strong>{' '}
-            <a href={`${import.meta.env.BASE_URL}updates/`}>Show all</a>
+          <p class="journal-filter">
+            Showing <strong>{phaseTitle}</strong> only · <a href={`${base}updates/`}>show all</a>
           </p>
         )
       }
     </header>
 
-    <ul class="update-list">
+    <ul class="entries">
       {
-        filtered.map((entry) => (
-          <li
-            class="update-list__item update-list__item--staged"
-            style={`--phase-color: ${phaseColor(entry.data.phase)}`}
-          >
-            <p class="update-list__meta">
-              <PhaseTag phase={entry.data.phase} link />
-              <span aria-hidden="true">·</span>
-              <time datetime={entry.data.date.toISOString().slice(0, 10)}>
-                {formatDate(entry.data.date)}
-              </time>
-            </p>
-            <h2 class="update-list__title">
-              <a href={`${import.meta.env.BASE_URL}updates/${entry.id}/`}>
-                {entry.data.title}
-              </a>
-            </h2>
-            <p class="card__summary">{entry.data.summary}</p>
-            {
-              entry.data.tags.length > 0 && (
-                <ul class="tags">
-                  {entry.data.tags.map((tag) => (
-                    <li class="tag">{tag}</li>
-                  ))}
-                </ul>
-              )
-            }
-          </li>
-        ))
+        filtered.map((entry) => {
+          const thumb = getUpdateThumbnail({
+            featured_image: entry.data.featured_image,
+            featured_video: entry.data.featured_video,
+            gallery: entry.data.gallery,
+            body: entry.body,
+          });
+          const href = `${base}updates/${entry.id}/`;
+          return (
+            <li class="entry">
+              <div class="entry__text">
+                <p class="entry__meta">
+                  <PhaseTag phase={entry.data.phase} link />
+                  <span aria-hidden="true">·</span>
+                  <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formatDate(entry.data.date)}</time>
+                </p>
+                <h2 class="entry__title"><a href={href}>{entry.data.title}</a></h2>
+                <p class="entry__summary">{entry.data.summary}</p>
+              </div>
+              {thumb && (
+                <a class="entry__media" href={href} tabindex="-1" aria-hidden="true">
+                  <img src={thumb} alt="" loading="lazy" decoding="async" />
+                </a>
+              )}
+            </li>
+          );
+        })
       }
     </ul>
-
-    <nav class="journal-nav" aria-label="Journal navigation">
-      <a href={`${base}`} class="journal-nav__link">← Back to home</a>
-    </nav>
   </div>
 </BaseLayout>
 
 <style>
-  /* Stage colour accent — same hue as the phase tracker node */
-  .update-list__item--staged {
-    border-left: 4px solid var(--phase-color);
-    padding-left: var(--space-sm);
+  .entries { list-style: none; margin: 0 0 var(--space-xl); padding: 0; border-top: 1px solid var(--color-border); }
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr 15rem;
+    gap: 2.5rem;
+    align-items: center;
+    margin: 0;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--color-border);
   }
-
-  .update-list__item--staged .update-list__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.4rem;
+  .entry__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--color-text-light); }
+  .entry__meta :global(.phase-tag) { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 1.05rem; }
+  .entry__title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; margin: 0 0 0.6rem; }
+  .entry__title a { color: var(--color-text); text-decoration: none; }
+  .entry__title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .entry__summary { color: var(--color-text-muted); margin: 0; max-width: 40rem; }
+  .entry__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .journal-filter { font-family: var(--font-body) !important; font-size: 1rem !important; }
+  @media (max-width: 640px) {
+    .entry { grid-template-columns: 1fr 6rem; gap: 1rem; align-items: start; padding: 1.5rem 0; }
+    .entry__media { grid-row: 1; grid-column: 2; }
+    .entry__summary { display: none; }
   }
 </style>

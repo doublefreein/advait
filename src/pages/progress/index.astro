@@ -1,55 +1,93 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import StatusBadge from '../../components/StatusBadge.astro';
 import { getCollection } from 'astro:content';
-import { phases } from '../../lib/site';
+import { phaseColor, phases, statusLabel } from '../../lib/site';
 
 const updates = await getCollection('updates');
+const base = import.meta.env.BASE_URL;
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const monthYear = (d: Date) => d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
-function getUpdateCount(phaseId: string) {
-  return updates.filter((u) => u.data.phase === phaseId).length;
-}
+const stages = phases.map((phase, i) => {
+  const posts = updates
+    .filter((u) => u.data.phase === phase.id)
+    .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+  return {
+    ...phase,
+    numeral: roman[i],
+    color: phaseColor(phase.id),
+    count: posts.length,
+    began: posts[0] ? monthYear(posts[0].data.date) : null,
+  };
+});
+const current = stages.find((s) => s.status === 'in_progress');
 ---
 
 <BaseLayout
-  title="Progress"
-  description="Building phases timeline for The Lion-Roar of Advait — earth-conscious construction in Gorhe Khurd, Pune."
+  title="Stages"
+  description="The eight stages of building The Lion-Roar of Advait — earth-conscious construction in Gorhe Khurd, Pune."
 >
   <div class="container">
     <header class="page-header">
-      <h1>Building Progress</h1>
+      <p class="section__label">Eight stages</p>
+      <h1>The build, stage by stage</h1>
       <p>
-        The status-at-a-glance tracker is on the <a href={`${import.meta.env.BASE_URL}#progress`}>home page</a> —
-        this is the full write-up for each phase: methods, materials, and lessons learned.
+        From the first line on the ground to the last tree planted. Each stage has its methods,
+        materials and lessons, and the journal entries written while it was under way.
+        {current && <> Work is now on <em>{current.title.split(' /')[0].toLowerCase()}</em>.</>}
       </p>
     </header>
 
-    <ul class="phase-list">
+    <ol class="chapters">
       {
-        phases.map((phase) => {
-          const updateCount = getUpdateCount(phase.id);
-          return (
-            <li class="phase-list__item">
-              <div class="phase-list__header">
-                <h2 class="phase-list__title">
-                  <a href={`${import.meta.env.BASE_URL}progress/${phase.id}/`}>
-                    {phase.title}
-                  </a>
-                </h2>
-                <StatusBadge status={phase.status} />
-              </div>
-              <p class="phase-list__summary">{phase.summary}</p>
-              {updateCount > 0 && (
-                <p class="phase-list__summary">
-                  <a href={`${import.meta.env.BASE_URL}progress/${phase.id}/#related-updates`}>
-                    {updateCount} journal {updateCount === 1 ? 'entry' : 'entries'}
-                  </a>
-                </p>
-              )}
-            </li>
-          );
-        })
+        stages.map((s) => (
+          <li class:list={['chapter', `chapter--${s.status}`]} style={`--c: ${s.color}`}>
+            <a href={`${base}progress/${s.id}/`}>
+              <span class="chapter__num">{s.numeral}</span>
+              <span class="chapter__body">
+                <span class="chapter__title">{s.title}</span>
+                <span class="chapter__summary">{s.summary}</span>
+              </span>
+              <span class="chapter__meta">
+                <span class="chapter__status">{s.status === 'completed' && s.began ? s.began : statusLabel(s.status)}</span>
+                {s.count > 0 && <span class="chapter__count">{s.count} {s.count === 1 ? 'entry' : 'entries'}</span>}
+              </span>
+            </a>
+          </li>
+        ))
       }
-    </ul>
+    </ol>
   </div>
 </BaseLayout>
+
+<style>
+  .chapters { list-style: none; margin: 0 0 var(--space-xl); padding: 0; border-top: 1px solid var(--color-border); }
+  .chapter { margin: 0; }
+  .chapter a {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: 0.25rem 1.5rem;
+    align-items: baseline;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text);
+    transition: padding 0.25s ease;
+  }
+  .chapter a:hover { padding-left: 0.5rem; }
+  .chapter__num { font-family: var(--font-display); font-style: italic; font-size: 1.4rem; color: color-mix(in srgb, var(--c) 72%, var(--color-text)); display: flex; align-items: center; gap: 0.6rem; }
+  .chapter__num::before { content: ''; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--c); }
+  .chapter--upcoming .chapter__num::before { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .chapter__body { display: grid; gap: 0.3rem; }
+  .chapter__title { font-family: var(--font-display); font-weight: 300; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+  .chapter a:hover .chapter__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .chapter__summary { color: var(--color-text-muted); font-size: 0.95rem; }
+  .chapter__meta { display: grid; gap: 0.2rem; text-align: right; font-size: 0.85rem; color: var(--color-text-light); }
+  .chapter__status { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; }
+  .chapter--in_progress .chapter__status { color: var(--color-accent); }
+  .chapter--upcoming .chapter__title { color: var(--color-text-light); }
+  @media (max-width: 640px) {
+    .chapter a { grid-template-columns: 3rem 1fr; }
+    .chapter__meta { grid-column: 2; text-align: left; display: flex; gap: 1rem; align-items: baseline; }
+  }
+</style>

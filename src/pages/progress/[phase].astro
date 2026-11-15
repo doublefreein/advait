@@ -13,7 +13,11 @@ export async function getStaticPaths() {
 }
 
 const { phase: phaseId } = Astro.params;
-const phaseMeta = phases.find((p) => p.id === phaseId)!;
+const phaseIndex = phases.findIndex((p) => p.id === phaseId);
+const phaseMeta = phases[phaseIndex];
+const prevPhase = phases[phaseIndex - 1] ?? null;
+const nextPhase = phases[phaseIndex + 1] ?? null;
+const base = import.meta.env.BASE_URL;
 
 const allPhases = await getCollection('phases');
 const phaseEntry = allPhases.find((p) => p.data.phase_id === phaseId);
@@ -48,12 +52,10 @@ const entryCountLabel = `${entryCount} journal ${entryCount === 1 ? 'entry' : 'e
   <div class="container">
     <header class="page-header">
       <p class="section__label">
-        <a href={`${import.meta.env.BASE_URL}progress/`}>Progress</a>
+        <a href={`${base}progress/`}>Stage {phaseIndex + 1} of {phases.length}</a>
       </p>
-      <div class="phase-list__header">
-        <h1>{phaseMeta.title}</h1>
-        <StatusBadge status={phaseMeta.status} />
-      </div>
+      <h1>{phaseMeta.title}</h1>
+      <p class="stage-status"><StatusBadge status={phaseMeta.status} /></p>
       <p>{phaseMeta.summary}</p>
       {
         entryCount > 0 && (
@@ -125,8 +127,7 @@ const entryCountLabel = `${entryCount} journal ${entryCount === 1 ? 'entry' : 'e
 
     <section class="section phase-entries" id="related-updates" aria-labelledby="related-updates-heading">
       <h2 id="related-updates-heading">
-        Journal entries for this stage
-        {entryCount > 0 && <span class="phase-entries__count">({entryCount})</span>}
+        Journal entries from this stage
       </h2>
       {
         entryCount > 0 ? (
@@ -159,5 +160,29 @@ const entryCountLabel = `${entryCount} journal ${entryCount === 1 ? 'entry' : 'e
         )
       }
     </section>
+
+    <nav class="pager" aria-label="Stages">
+      {
+        prevPhase && (
+          <a href={`${base}progress/${prevPhase.id}/`} class="pager__prev">
+            <span class="pager__dir">← Previous stage</span>
+            <span class="pager__title">{prevPhase.title}</span>
+          </a>
+        )
+      }
+      {
+        nextPhase && (
+          <a href={`${base}progress/${nextPhase.id}/`} class="pager__next">
+            <span class="pager__dir">Next stage →</span>
+            <span class="pager__title">{nextPhase.title}</span>
+          </a>
+        )
+      }
+      <p class="pager__all"><a href={`${base}progress/`}>All eight stages</a></p>
+    </nav>
   </div>
 </BaseLayout>
+
+<style>
+  .page-header .stage-status { margin: 0 0 1rem; font-size: 1rem; }
+</style>

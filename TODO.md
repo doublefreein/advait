@@ -10,7 +10,7 @@ On hovering on the x or click on the x it can show the title of the journal entr
     - removed it by commenting the hero image in the json. 
 9. [x] preview images before the `Building Progress` is redundant. Images/Vides are captured in the journal entry and thats sufficient.
 10. [x] timeline shouldn't be uniform with the year but rather unifor with the posts. eg., if there are 5 posts then keep uniform spacing between the posts.
-11. [ ] the chronological post should also have `next` at the up and bottom
+11. [x] the chronological post should also have `next` at the up and bottom
         right for  viewers to go to next post when clicked.
 12. [ ] Added another image name as brick.jpeg add that as the post cover
 13. [x] Mention that load testing for brick is pending which will be done soon.

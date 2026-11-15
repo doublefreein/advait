@@ -40,9 +40,9 @@ export function formatDateShort(date: Date): string {
 
 export function statusLabel(status: PhaseStatus): string {
   const labels: Record<PhaseStatus, string> = {
-    completed: 'Completed',
-    in_progress: 'In Progress',
-    upcoming: 'Upcoming',
+    completed: 'Complete',
+    in_progress: 'Under way',
+    upcoming: 'To come',
   };
   return labels[status];
 }
