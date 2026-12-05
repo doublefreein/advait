@@ -22,6 +22,12 @@ Timber shuttering was fixed along the top of the plinth walls, and the steel cag
 
 ![Steel reinforcement cage inside the formwork, with bars bent through a T-junction](/images/phases/plinth/plinthBeamRebar.jpeg)
 
+## Out of the formwork
+
+With the shuttering removed, the beam shows as a continuous concrete band running along the top of every stone wall, outer walls and inner cross-walls alike.
+
+![The finished concrete plinth beam after the formwork was removed, running along the top of the stone plinth walls](/images/phases/plinth/plinthBeamCast.jpeg)
+
 ## Hidden behind stone
 
 The concrete beam will not be visible from outside. It sits back from the outer face of the plinth walls, leaving a gap along the outer edge. That gap will be filled with stone, so from outside the plinth reads as one continuous stone wall, with the concrete hidden inside. You can see the gap in the first photo, between the formwork and the outer edge of the stonework.
