@@ -72,6 +72,8 @@ export function phaseColor(phaseId: string): string {
 
 export const site = {
   name: 'The Lion-Roar of Advait',
+  // Homepage <title>: the brand alone carries no search terms.
+  seoTitle: 'The Lion-Roar of Advait — Mud, Soil, Lime & Stone Home in Pune',
   tagline: 'Building in Harmony with Mother Earth',
   location: 'Gorhe Khurd, Pune, Maharashtra, India',
   timeline: '2025 – 2026',
@@ -79,7 +81,7 @@ export const site = {
   locationShort: 'Gorhe Khurd, Pune',
   timelineShort: '2025–26',
   description:
-    'An earth-conscious home under construction in Gorhe Khurd, Pune — documenting traditional mud, soil & lime building methods openly.',
+    'An earth-conscious home under construction in Gorhe Khurd, Pune, built with mud, soil, lime and stone — documenting traditional building methods openly.',
   url: 'https://doublefree.in',
   license: 'CC-BY-NC-SA-4.0',
 };

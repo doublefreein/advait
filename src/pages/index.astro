@@ -75,9 +75,32 @@ const stages = phases.map((p, i) => {
 const current = phases.find((p) => p.status === 'in_progress');
 const currentIndex = current ? phases.indexOf(current) + 1 : 0;
 
+const homeUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: homeUrl,
+  description: site.description,
+  inLanguage: 'en',
+  keywords: 'mud house, soil, lime, stone, earth construction, natural building, Pune',
+  publisher: { '@type': 'Organization', name: 'Doublefree', url: site.url },
+  about: {
+    '@type': 'House',
+    name: site.name,
+    description: site.description,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Gorhe Khurd, Pune',
+      addressRegion: 'Maharashtra',
+      addressCountry: 'IN',
+    },
+  },
+};
+
 ---
 
-<BaseLayout title={site.name} description={site.description} ogImage={coverImage} overlayHeader bodyClass="page-home">
+<BaseLayout title={site.seoTitle} description={site.description} jsonLd={jsonLd} ogImage={coverImage} overlayHeader bodyClass="page-home">
   <div class="home">
       <!-- 1. Cover: one photograph, one line of type -->
       <section class="cover">
